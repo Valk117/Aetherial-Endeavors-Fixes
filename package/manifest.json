@@ -1,0 +1,9 @@
+{
+  "name": "Aetherial_Endeavors_Fixes",
+  "version_number": "0.1.59",
+  "website_url": "https://thunderstore.io/c/outward/p/Outwardz/Aetherial_Endeavors_Fixes/",
+  "description": "Ongoing fixes for the Aetherial Endeavors modpack. Repairs supported mod errors, quests, trainer dialogue, effects, visuals and loot setup. Included with the pack. Experimental.",
+  "dependencies": [
+    "BepInEx-BepInExPack_Outward-5.4.19"
+  ]
+}

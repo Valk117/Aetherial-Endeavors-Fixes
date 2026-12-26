@@ -1,0 +1,612 @@
+[
+  {
+    "id": "shinobi-cooldown-owner",
+    "package": "IggyTheMad-TrainersOfAurai-6.0.2",
+    "archive_path": "plugins/TrainersOfAurai.dll",
+    "sha256": "fe777b15e7c160c8d6a6f704bbe59f108bd63f4af56bf95e6607c94156b42d40",
+    "patched_sha256": "aecfd8b2e133b35023a0960bf3226337e43d8562a73a05ac3769730c483670de"
+  },
+  {
+    "id": "customattributes-leech",
+    "package": "IggyTheMad-CustomAttributes-1.1.0",
+    "archive_path": "plugins/CustomAttributes.dll",
+    "sha256": "3b1f9bfe89561ac13639919da141af9b0955c97099ff328d1d0f1f95f864cc8d",
+    "patched_sha256": "a2e36ed474727985a8ac05037a5d2924879ea5c37112cbc2b8a569e33454cc48",
+    "upgrade_hashes": ["485fcf14e423ab05c9fcb903518ec7e9d2183feaf9c4afaa626848d2a2e9dc75"]
+  },
+  {
+    "id": "dragonknight-helper",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/Dragon Knight.dll",
+    "sha256": "4425e7879e8be3a95980c327cb98fb398b84b45f6331a4c12cfcdaf7b90c07eb",
+    "patched_sha256": "42905b38b0334c63d87b76eb3aa67b3734e44170386afa0b6060e723e845031e",
+    "upgrade_hashes": [
+      "d337ddaf880a181c47b895779b84645207589c488ab8e7c705d220863e223461"
+    ]
+  },
+  {
+    "id": "skiplogos-field",
+    "package": "Jdbye-Skip_Logos-1.3.1",
+    "archive_path": "plugins/SkipLogos.dll",
+    "sha256": "4c6c593ee1a1cba2ee4fa9ebd00b13d643449f0f73fba64616e1ac8c4d51f6ca",
+    "patched_sha256": "7af532effe99307978cfe05f420f7d8779459f20adfc4929b2400b9471833def"
+  },
+  {
+    "id": "priests-prayers-xml",
+    "package": "Proboina-WeaponBalancePatch-1.8.1",
+    "archive_path": "plugins/SideLoader/Enchantments/-30433_ Giantkind Priest Prayers.xml",
+    "sha256": "1d906a60e1c717b5fa386b672f3daefb34336bbeb528701abc180fad5a9c0bbf",
+    "patched_sha256": "7f3f4d64531c55817cd9501a6389b53cf776659ee2ec40b421b148a308720dc9"
+  },
+  {
+    "id": "palladium-knuckles-xml",
+    "package": "stormcancer-Weaponry_and_Enchantments_Additions-1.3.9",
+    "archive_path": "plugins/Sideloader/Items/2160080_Palladium Knuckles/2160080_Palladium Knuckles.xml",
+    "sha256": "b325e5152800c4e0d7f7f9db1b271a28b8447bf4a9c6f3bde9501b9520466d76",
+    "patched_sha256": "824396046af3b655aace621871cbcf9a23c991e779bd0392029847306acb9188",
+    "compatible_sha256": [
+      "77c4d505d639e8e2ca5e1853c31421d0624e98b0b36232b7f0bdcea8c2e39d7e",
+      "9644c9fd0b52c98f6466a0ceeb67118c43f775e20691477dc1cfbe74d93393b0"
+    ]
+  },
+  {
+    "id": "sideloader-content",
+    "package": "sinai-dev-SideLoader-3.8.4",
+    "archive_path": "plugins/SideLoader.dll",
+    "sha256": "d56a937169c353096818b9a73c8c2aecce65eb2c4eb291dd79d4b717494c14ec",
+    "patched_sha256": "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052",
+    "upgrade_hashes": [
+      "6c8096b50787a2e696e36513d5ee317def6ff0d8b642d8f774d4d92fc6ecb70b",
+      "0526bc260d33a14db2eca6f7a3144db5a6aa1821b10f216405e993327554c1fb",
+      "80a709392fc8e1c573c83faf1e658e2f2e2bbfb2f00502dae80095b505ab3154",
+      "bf3b4b936df4b469020ad7e8f2feebd8b4ed8314fff7e7b5d013c990cc2e478c",
+      "9b3124476d050b65d07b5ac75573ca6d518e2f3b43c10cf3c8a8ac62340d31a1",
+      "62d6f77ba39d8f34d6fd30d0ab3a2ba3318daaa9013e2cacc44d2d3e3eae2a03",
+      "5784ca4ad4035ef194b6788b72794bf06e6ca9ce0cd4b1c447135f2625046d07"
+    ]
+  },
+  {
+    "id": "npc-loot-iteration",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/JohBenjiNPCWeapons.dll",
+    "sha256": "4190af76a11be867e8e9a1ffd184b936b87ed18fc134452ea33fc60cccac5193",
+    "patched_sha256": "964c953253bf2e1e59f9d2008fcdd6c0ef4ba1dbbdf5bc534e579af2064b1550",
+    "upgrade_hashes": [
+      "732115507d8257175c065f8541a248dc4f18f306f5a7f7ff8dfa65c64d0e9ddf"
+    ]
+  },
+  {
+    "id": "extended-event-log",
+    "package": "SLExtendedEffects-SideLoader_ExtendedEffects-1.3.2",
+    "archive_path": "plugins/SideLoader_ExtendedEffects.dll",
+    "sha256": "a778f75b29cca6cf6122afd872ca5dc9843c77f9d25cfcf22a9255fa1fa6446e",
+    "patched_sha256": "0f72d4dc45abac91f3d3a4b865c1e359a382d556341ccf91bd6c65bcf2d264a4"
+  },
+  {
+    "id": "mark-appearance",
+    "package": "MagesofAurai-MagesofAruai-1.0.8",
+    "archive_path": "plugins/SideLoader/Characters/Mark.xml",
+    "sha256": "280ba1669a59ea80a4712a53f233dd941bba9b5d4f84180971169590f138609f",
+    "patched_sha256": "46ff99565271c5d644cab3dcf1b5b7e6a9d04dbc994e79f6175b72ed1ab60adc"
+  },
+  {
+    "id": "flash-freeze-stat",
+    "package": "Nexus_010-Sigil_Magic_Revamped-1.0.2",
+    "archive_path": "plugins/SideLoader/StatusEffects/46_FlashFreeze/45_FlashFreeze.xml",
+    "sha256": "970d8dcf707f7262e7a624393f64ccd5156a73dcfd7a0a3e54fa56925fc8cf55",
+    "patched_sha256": "ba9491febcd89ddef9922ee841e956b3861e66ca76ce946941e3ac035d43e5cf"
+  },
+  {
+    "id": "freeze-template",
+    "package": "MagesofAurai-MagesofAruai-1.0.8",
+    "archive_path": "plugins/SideLoader/StatusEffects/Freeze/Freeze.xml",
+    "sha256": "c2133db2ebc8c894db78b7b3feb3151b2538ba82b8e8bdd5bd61850ba7b6470f",
+    "patched_sha256": "61a03ceddf37c02e00d61820129303f062088ec03e07f9f2ffd2c1ecdb2aed21",
+    "upgrade_hashes": [
+      "dd0b83d78ff8bd0efa54e86ed7e8fd63473485278b8e1ec3aaaeed48154cfd51"
+    ]
+  },
+  {
+    "id": "migraine-template",
+    "package": "Steadfasty-Conventional_Magic_Skill_Tree-1.0.9",
+    "archive_path": "plugins/SideLoader/StatusEffects/Mild Migraine/Mild Migraine.xml",
+    "sha256": "4070b6b7b325febb592819b1ebfdd7621bb15834cc299f1c27b4cc73fe8048a5",
+    "patched_sha256": "1f1a11ef157c1b7034af765ae307aef61579f5f78dfa87932dc723dedee9066a"
+  },
+  {
+    "id": "ice-nova-chill",
+    "package": "Steadfasty-Conventional_Magic_Skill_Tree-1.0.9",
+    "archive_path": "plugins/SideLoader/Items/Ice Nova/Ice Nova.xml",
+    "sha256": "ee20bfdae12e57906e2e79292a4d6bf27aaa25df71f28d44aa3f134d4312c467",
+    "patched_sha256": "2e09090829bf7bf100d3e40a64622e489f6e3d0f6d816c93482f4eac37a97070"
+  },
+  {
+    "id": "lost-memories-mana",
+    "package": "stormcancer-Cursed_Diseases-1.1.5",
+    "archive_path": "plugins/Sideloader/StatusEffects/Lost Memories (-23317)/Lost Memories (-23317).xml",
+    "sha256": "85cdef50dcc838b464a5b5ea18f77f7a7caf30607e26d2af4dacdbef231a892b",
+    "patched_sha256": "623147bada839030d65aff9b816a895944234e94f99ed9f4a838df543841ac66"
+  },
+  {
+    "id": "thief-equipment",
+    "package": "Proboina-Proboinas_Backpack_Expansion-1.1.1",
+    "archive_path": "plugins/SideLoader/Enchantments/-30442_ Thief.xml",
+    "sha256": "d339d9342e203e7ff5d664e501a182ddd5585b061e19e6bde5be8eeb19c50536",
+    "patched_sha256": "42652e4c9a5f3acaea53852bda2e519de7647caeae1620192a3bc82a43c4c4a8"
+  },
+  {
+    "id": "song-plagues-hive",
+    "package": "stormcancer-Classfixes_Part_1-4.0.2",
+    "archive_path": "plugins/SideLoader/StatusEffects/-35540_Song of Plagues/Song of Plagues (-35540).xml",
+    "sha256": "bf68908098730d96a10911631663de57aa3fb84adc0376ea287a9b4fa31a81a5",
+    "patched_sha256": "69ce687bf1f534f11ec1435212b3f0c222fb125499abda5f0ffa90060a503633"
+  },
+  {
+    "id": "frozen-avatar-family",
+    "package": "Avrixel-Primordial_Series_Frozen_Vanguard-1.3.1",
+    "archive_path": "plugins/SideLoader/StatusEffects/FrostJuggernaut/FrostJuggernaut.xml",
+    "sha256": "1ccbb6ce5b32c25dfc112205914d2a66fb17229f0f536f896528a5603bc1b8d5",
+    "patched_sha256": "b75c3179d9796f742991f549d8adf078907adbf2f641e65c8bb51ffd0800730f"
+  },
+  {
+    "id": "grinding-tools-cleanup",
+    "package": "stormcancer-Cooking_Master-1.0.3",
+    "archive_path": "plugins/SideLoader/StatusEffects/-36001_grindingtools/grindingtools (-36001).xml",
+    "sha256": "d326bcc651d476dd0d04bdd73917604eaeb5c64d5edf045e8783dc0547373e20",
+    "patched_sha256": "5e5df49eda435c1234272c2e93db2f67bda4ed7844f75df1ad389150f6161885"
+  },
+  {
+    "id": "crawlberry-corruption",
+    "package": "stormcancer-Cooking_Master-1.0.3",
+    "archive_path": "plugins/SideLoader/Items/-36058_Crawlberry Cake/-36058_Crawlberry Cake.xml",
+    "sha256": "b103b1aad33c24f16b1c1f021aeec1e315add90c571a93f67d6f68b76b8ba9ec",
+    "patched_sha256": "db8be81185ca69a89f0b57367818e7b710574556cdd515c76259acfc83bcc0c7"
+  },
+  {
+    "id": "trail-blaze-status",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/SideLoader/Items/-1007_Trailblaze/-1007_Trailblaze.xml",
+    "sha256": "48220e37a195858c0f4db71ee834daee47ecd452235f0f2ad5d5813034e674f6",
+    "patched_sha256": "d7c12f4437adf9b86053679361186680952cf55c7657b7af8cbc6fa6355a0ed7"
+  },
+  {
+    "id": "heal-self-poison",
+    "package": "Steadfasty-Conventional_Magic_Skill_Tree-1.0.9",
+    "archive_path": "plugins/SideLoader/Items/Heal Self/Heal Self.xml",
+    "sha256": "eb291407cf1cd522c096097fffe137c09abbfef15a0ac1480a781e25cf09379f",
+    "patched_sha256": "e73759c5be045383e267f66ac9559eb45ed94591dd94125952e3175e71a24ec7",
+    "compatible_sha256": [
+      "22ec70b1425387c2e67be74095fe8ac021ac4c770db9a28b254619e85563c4cc"
+    ]
+  },
+  {
+    "id": "decay-sigil-family",
+    "package": "stormcancer-Classfixes_Part_3-2.1.6",
+    "archive_path": "plugins/SideLoader/Items/-35006_Decay Sigil/-35006_Decay Sigil.xml",
+    "sha256": "30bb292ace79d00b174b0cd7312fc2df16fd23b00fed8a9cbe12e06ff10fe4f3",
+    "patched_sha256": "120644e05643593a070ead68d4ef6fe9a7dd8c5317dd61861e9b4d6fccce38a0"
+  },
+  {
+    "id": "shinobi-scroll-tag",
+    "package": "IggyTheMad-TrainersOfAurai-6.0.2",
+    "archive_path": "plugins/SideLoader/Items/-2150_NinjaScroll/NinjaScroll.xml",
+    "sha256": "271bc6190b04e72a1b434ff21b3066f85cdbc58b7b07364ef412f77d149420f0",
+    "patched_sha256": "0271d6e7e72ec5de34616fec382bdecfdfd563d611a231b22986d246d8ce54a5"
+  },
+  {
+    "id": "runic-halberd-tag",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525240-Runic_Halberd/Runic Halberd.xml",
+    "sha256": "3e5bd024dbba7a52ae6147240be3d29f84f6de973669f27fef7896d9c9833c31",
+    "patched_sha256": "ca6f9282d82415ed70b48fb821ef59e0b5e12da5873342eb7b86978fdef8793a"
+  },
+  {
+    "id": "vendavel-after-load",
+    "package": "IggyTheMad-QuestsOfAurai-1.0.0",
+    "archive_path": "plugins/QuestsOfAurai.dll",
+    "sha256": "ad51aef86e28b2d3ddeb2a518783a4da7bcc745f0c41742e9170d32a9c64acf7",
+    "patched_sha256": "2d1faf8462dc4cf4e4c5afb1f150f7913f2ecb3ed240e1bc862b340c931b5c8d"
+  },
+  {
+    "id": "communicator-optional-overrides",
+    "package": "GymMed-Mods_Communicator-1.2.0",
+    "archive_path": "plugins/OutwardModsCommunicator.dll",
+    "sha256": "e2a207b6280f41070fe52d697e2360d06b6abb02ed22b0f81af67014263064fe",
+    "patched_sha256": "83a96a60f8fa91f1e0fbbb9b504c7ddec26c1e2daf559a8c3f6c7e8e76009229"
+  },
+  {
+    "id": "generous-health-family",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/SideLoader/StatusEffects/-40202_Generous Health Recovery/-40202_Generous Health Recovery.xml",
+    "sha256": "7b1efaba822bca999288480b057aa21f50535effaf7aa2cf3cb7e5ef3c5ec51a",
+    "patched_sha256": "b0b42ccf53569679f21b1163697c907725c5b1b98ca92240b682131bbf18e783"
+  },
+  {
+    "id": "golden-medicament-cures",
+    "package": "stormcancer-Weaponry_and_Enchantments_Additions-1.3.9",
+    "archive_path": "plugins/Sideloader/StatusEffects/Golden Medicament (-23316)/Golden Medicament (-23316).xml",
+    "sha256": "e1310f37727bfeac576d0beec1daf3ebacc16ae40cb686314f98a1a1ff7ac2f0",
+    "patched_sha256": "dd37a76eea81827feacbe958d0eb04b3c1478291e27f337143680e7251f4a2db"
+  },
+  {
+    "id": "permafrost-application",
+    "package": "Avrixel-Primordial_Series_Frozen_Vanguard-1.3.1",
+    "archive_path": "plugins/SideLoader/Items/DebugAddPerma/DebugAddPerma.xml",
+    "sha256": "36d73c91f25b316ae84e5b489ae3e49c59aa05100bd155bd90b24c79e650619b",
+    "patched_sha256": "863613eaa4c9eec6d5d4749440ede175c8651240c218d920fd55511cdffd6161"
+  },
+  {
+    "id": "caldera-chef-icon",
+    "package": "Blackrose-Blackrose_Cooking_Master-1.1.0",
+    "archive_path": "plugins/SideLoader/Characters/CalderaChef-blackrose.xml",
+    "sha256": "a063f0b0f9af7e5a98011ad8eb53b88a188ef8b76f5b49b28c1f495cf5ee9280",
+    "patched_sha256": "92b360b06b79ea424c377761f10712b1a5d4cba80cee01ed068318612f96719c"
+  },
+  {
+    "id": "cheese-base-visual",
+    "package": "Blackrose-Blackrose_Cooking_Master-1.1.0",
+    "archive_path": "plugins/SideLoader/Items/-58000_Cheese/-58000_Cheese.xml",
+    "sha256": "5b90476cb58cf87ca24c734a66086aff11d2d126ef1889f991b724f5f4527654",
+    "patched_sha256": "22965db30a5318879e0f4721ed1e84b344149c75166d33281af27480bbbbeab5"
+  },
+  {
+    "id": "gargoyle-blade-effect",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/SideLoader/Items/-40106_Draw Gargoyle Blade/-40106_Draw Gargoyle Blade.xml",
+    "sha256": "bc51eda14f198790d920cb428adcc2c5b3622b5752e8fada60f3413326c2c8ba",
+    "patched_sha256": "ad1e3b3082492ee7f33aa4fbf36dbbfdfa447d40e096653fedb3b5c451e36fa2"
+  },
+  {
+    "id": "gargoyle-mace-effect",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/SideLoader/Items/-40105_Draw Gargoyle Mace/-40105_Draw Gargoyle Mace.xml",
+    "sha256": "5a32d6ec285f2dd7385882045e6397a83850b639c12ff11b854b204f0f247eaa",
+    "patched_sha256": "19bca650bf2f700f59f38b88277bcf0aa3e9ff57bb9cb0ae6d9b821ee216c59a"
+  },
+  {
+    "id": "greater-mana-effect",
+    "package": "Spaceman-Alchemical_Expansion-1.0.0",
+    "archive_path": "plugins/SideLoader/StatusEffects/greaterManaRegenerationEffect/greaterManaRegenerationEffect.xml",
+    "sha256": "0e0ee2eb2f2f27001bc5304e98ec99745a8c10da62ccbfee56a5f70f569c9b2c",
+    "patched_sha256": "ad75b137b713908f178be49fe149f0e525084cf02c9ddd2bf2617dcb84555c8b"
+  },
+  {
+    "id": "enchantments-viewer-descriptions",
+    "package": "GymMed-Enchantments_Viewer-1.0.2",
+    "archive_path": "plugins/OutwardEnchantmentsViewer.dll",
+    "sha256": "97f90c355efd4b4816bae517e943dc34ebd8e0e0996baa01d6d2b412514243a3",
+    "patched_sha256": "6bb2a0085e1e83ecfb53ec4da142aa2f6daeea84da76ed16cb2cae1595f95b61"
+  },
+  {
+    "id": "deferred-runic-arsenal",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/RunicArsenal.dll",
+    "sha256": "2e2ca06566d6a783e412b9c84bd32ca4aee19e3e6f33fe2ba37a43f454c1fd09",
+    "patched_sha256": "a922fe8c8c922598ab50c0925415d01c94b1eaf0906e5ed9598ec32ed8593be7"
+  },
+  {
+    "id": "deferred-runic-dagger",
+    "package": "MEROFOS-RunicDagger-0.1.12",
+    "archive_path": "plugins/RunicDagger.dll",
+    "sha256": "ac1fc6177c2f58037d7a6320531f335c41c3006669222e104bb6c56c2b9f1b5b",
+    "patched_sha256": "3bd1a4ebd50636206d35be2484561262f9a6328c9230b0ab9b0afa544d538259"
+  },
+  {
+    "id": "deferred-runic-blades",
+    "package": "MEROFOS-CraftableRunicBlades-0.1.6",
+    "archive_path": "plugins/CraftableRunicBlades.dll",
+    "sha256": "1c9a8bcce1e8ca4a663032ad4ffb021d74c684e84cb319d3e0dd5305d510ac47",
+    "patched_sha256": "399c4797589d1b4843ad18e91cf469688aa11525b8cce3415fcaca837dd7140c"
+  },
+  {
+    "id": "crusader-effect-name",
+    "package": "ehaugw-Crusader-5.3.13",
+    "archive_path": "plugins/Crusader.dll",
+    "sha256": "b6497fcdd0b0d47dd7c24d3e9de427577dfb7337eb9cb42c815f6f7050ff8e7d",
+    "patched_sha256": "dc4f1dedbc77f5dbb6a72c855e5af5510e2c68516d2d58c1cebaece9c20243cb"
+  },
+  {
+    "id": "relic-effect-name",
+    "package": "ehaugw-RelicKeeper-1.1.2",
+    "archive_path": "plugins/RelicKeeper.dll",
+    "sha256": "7a6914345626ec5ada40ab60ab114a55265153a3dc986c3270dcda26a2fbdbd3",
+    "patched_sha256": "e44684e4ed8fca6d2120cb38399d17c11a2033dfb12643fd4447a97abdfedc29"
+  },
+  {
+    "id": "runic-tag-runic-blade",
+    "package": "MEROFOS-CraftableRunicBlades-0.1.6",
+    "archive_path": "plugins/SideLoader/Items/-2525300-Runic_Blade/Runic Blade.xml",
+    "sha256": "d372676c94fa794147ed557366ee8aef4dcd243f9a80f983bea7202b2f82e6a1",
+    "patched_sha256": "ea1b6cb125826cc5c267d8454aa4a1bdeef830f41301443ade0b9b260e51492a"
+  },
+  {
+    "id": "runic-tag-runic-axe",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525200-Runic_Axe/Runic Axe.xml",
+    "sha256": "7c2673c8c6f48dbfda9e17d0501f095ac0ef5ca5d0ed59d1032be02aade67a37",
+    "patched_sha256": "0ab7126155b8fd383ff68dd355a766d7162708e04524d0e452f6e11d05ff2455"
+  },
+  {
+    "id": "runic-tag-runic-morningstar",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525220-Runic_Morningstar/Runic Morningstar.xml",
+    "sha256": "5c3d78d93f90a78c9da02b7358dc49145b1ec1c71762295467dc6224c32a978d",
+    "patched_sha256": "a6cd1a6212db22621e3f37ee821fe91e6016774fdc6c3bc15f93016c9f4c625e"
+  },
+  {
+    "id": "runic-tag-runic-chakram",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525260-Runic_Chakram/Runic Chakram.xml",
+    "sha256": "54fce04bcc6d03fa97a6e7acedc5698dc29f811c21d22d823aaaf6ae459121f0",
+    "patched_sha256": "65c56463364380f90a3bef02b7498e4bba5b530af244e7ce6162a506b56df2d0"
+  },
+  {
+    "id": "runic-tag-runic-dagger",
+    "package": "MEROFOS-RunicDagger-0.1.12",
+    "archive_path": "plugins/SideLoader/Items/-2525110-Runic_Dagger/Runic Dagger.xml",
+    "sha256": "919025783f0adedb4723e49c6a32ac48ed8b80302b9db5991bb3cab1853fcff7",
+    "patched_sha256": "647e5421471eb6a36945b0bc3a3fc3ff6e771fd820ece4bac228dbe3b1160669"
+  },
+  {
+    "id": "ice-conjure-reference",
+    "package": "Nexus_010-Sigil_Magic_Revamped-1.0.2",
+    "archive_path": "plugins/SideLoader/Items/8100150_Conjure/8100150_Conjure.xml",
+    "sha256": "5f82e47c45ba94b201d3e543cbfc079fe4a0fa04413f76972e46e05ff85bac77",
+    "patched_sha256": "a3bd2d38afddd75fc323819105d8ddac127750dc45b8205a4b87318a7b9bcddd",
+    "compatible_sha256": [
+      "470099aee320dedf599d26c1a8aabbc199c0bc612450e3c148c00d9628b0a0de",
+      "b245af62f05e0ae2d804ebd8c31410d1ad084d3884d9157138deb05348e3a09f"
+    ]
+  },
+  {
+    "id": "martial-owner",
+    "package": "ehaugw-MartialArtist-3.1.2",
+    "archive_path": "plugins/MartialArtist.dll",
+    "sha256": "cbebf5c2c09210098fb8c02000f5ef3824c390d4251ce02f862f102b21521463",
+    "patched_sha256": "b015adfd33eff9416ee7eebcf1aed88c070d88b6bf62fa6b3286051a140a2521"
+  },
+  {
+    "id": "banker-collision",
+    "package": "Spencer4792-BankOfAurai-1.0.4",
+    "archive_path": "plugins/BankOfAurai/BankOfAurai.dll",
+    "sha256": "8beb92ed17ce92bbd879ebcb5067fb7000d0659aa45c226b7bc9bf0f0f6a9a6d",
+    "patched_sha256": "f3137ef623fad0d893cd52d6999fddf5f14aa50bd188278286ff68743094f924",
+    "upgrade_hashes": [
+      "3412b719d4bb371ce919a9a4b290306b041838f83ea8e6b59015c11e7ab5c67d"
+    ],
+    "upgrade_output_hashes": {
+      "c66fed85b1eb3d64dab255c949cf4604de02e33bb64c619e11dac31c9bfb8c88": "89782f63918feeacd93917d4f524781cc18268ec53d04b2bb6d48bfbc37d6398"
+    }
+  },
+  {
+    "id": "flame-anor-tag",
+    "package": "ehaugw-CrusadersEquipment-3.2.1",
+    "archive_path": "plugins/CrusadersEquipment.dll",
+    "sha256": "dabbcff11a5eecd75d4f42683a4a8254628890e59f6e41fa25484774337935a9",
+    "patched_sha256": "c258f802703c130640bd2af59736d2f704f41fc287af66295f0e8f82436f961f",
+    "upgrade_hashes": ["2c09aa923037b1702fd08b442465f3e2265e50f4d8fb5b33f5edc1117d925922"]
+  },
+  {
+    "id": "leo-idle-pose",
+    "package": "MagesofAurai-MagesofAruai-1.0.8",
+    "archive_path": "plugins/SideLoader/Characters/IntroLeo.xml",
+    "sha256": "a322b36a1bdd7f5b25cdfdfc11d8903a68a822b2766c9ad0bad610218ebfc529",
+    "patched_sha256": "ed1780fe5ecd597d8ae943cfa9ef243079248b9195b7737980b15871767fba29"
+  },
+  {
+    "id": "champions-visual-1903",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1903_Spectral Candle Robes/-1903_Spectral Candle Robes.xml",
+    "sha256": "07bb4afb12b61fbfba79af6f5a1f7b7b1a43537f0981dfa33c9035988fb7e697",
+    "patched_sha256": "d5a737cb967655e1f646dacdc301a6af057d268d3c028db5814e15d409314e1b"
+  },
+  {
+    "id": "champions-visual-1906",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1906_Spectral Oathbound Chestplate/-1906_Spectral Oathbound Chestplate.xml",
+    "sha256": "8a2490dccd4c1d5b28c981db050713499eec4d8717a893c02796f80cfbb685b0",
+    "patched_sha256": "51fa10d543693ca7c4eb0f3a07d1539f76f3871ed2c6f857f4c4ec88908ebb32"
+  },
+  {
+    "id": "champions-visual-1907",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1907_Spectral Elatt's Visage/-1907_Spectral Elatt's Visage.xml",
+    "sha256": "330233e55639ac08b10359a7cca5b10c2196da5f288436e5a7f8e8f1a5428813",
+    "patched_sha256": "1944bd56856d9c64470b782cebb9a4ba2d34ec5aa3867cf2896852417eff6164"
+  },
+  {
+    "id": "champions-visual-1958",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1958_The Saints Window/-1958_The Saints Window.xml",
+    "sha256": "c9253ae2b50659b7e2911885c33dea9aae349360a883de5850ff414b7872f9d9",
+    "patched_sha256": "c2bafea9302e480a162496be8a6e7837bda23847ca81c49d8995a22eb1f9ef38"
+  },
+  {
+    "id": "champions-visual-1959",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1959_The Written Purpose/-1959_The Written Purpose.xml",
+    "sha256": "429686bec4bae3085c86909e9289e498d599999980347c99bf5307b347db348e",
+    "patched_sha256": "e69b4f56f196cb4bf5c6394690605799e24e9ab4c869a04f5aa492c6a88a3556"
+  },
+  {
+    "id": "champions-visual-1964",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1964_Elatt's Visage/-1964_Elatt's Visage.xml",
+    "sha256": "e021b01a8821972f33bb96f13238ea55b7070f98da0c77540d5b1d81df1a7774",
+    "patched_sha256": "dff4a97af0c6bf09a2e4dfa026b344e1f6efce7d08e35fc1f5752c9ad1963b9e"
+  },
+  {
+    "id": "champions-visual-1966",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1966_Oathbound Sabatons/-1966_Oathbound Sabatons.xml",
+    "sha256": "38a739b1074a428f60c94127e834837d381994361cdf148746008cef343fea20",
+    "patched_sha256": "37474c47ccb0aef6c7a1f071959b40cbf880ae841d33d37ae57a975c9ded6acb"
+  },
+  {
+    "id": "champions-visual-1967",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1967_Oathbound Chestplate/-1967_Oathbound Chestplate.xml",
+    "sha256": "f36d2aecf7d42eaac3a3fcede5514b8e5d907ccdb074f400955e817f92fdb85c",
+    "patched_sha256": "ba74e5172a3ae5b33ce1ce642d4573b81985c5d9838581f1bcc5b76e9a7d1dca"
+  },
+  {
+    "id": "champions-visual-1968",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1968_Candle Robes/-1968_Candle Robes.xml",
+    "sha256": "f42a228e51fb1deee2e68a1fff7923fa0d255c419b893393f70c73c7d4cf0a87",
+    "patched_sha256": "1d5495f18151e6d1471688985d3fe5f81497b00182a9c8a3dee13d4936b9c320"
+  },
+  {
+    "id": "classfixes-obsolete-cleanup",
+    "package": "stormcancer-Classfixes_Part_1-4.0.2",
+    "archive_path": "plugins/SideLoader/Items/-35087_Reset Custom Passives/-35087_Reset Custom Passives.xml",
+    "sha256": "698cfde73a1ed3699efc20bb01905bf4df13b3ab9ed186b3b0d304a8020ed4b5",
+    "patched_sha256": "18eb465622654a3a63aa32a286398cc5cfb60fbcea8786b3196eb81e110078db"
+  },
+  {
+    "id": "base-damage-preview",
+    "package": "ehaugw-MartialArtist-3.1.2",
+    "archive_path": "plugins/BaseDamageModifiers.dll",
+    "sha256": "7c9148627e945a89b2a72104d45713899b9df4e359d067e544754d0a4ba30773",
+    "patched_sha256": "18f16320d9213412244e97bff01ceb86866d9311449aed2979906b22956e9f28"
+  },
+  {
+    "id": "champions-vigil-effect",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.1.0",
+    "archive_path": "plugins/Outward_Champions_of_Elatt.dll",
+    "sha256": "f65129f3a639a3f439d4e7c17b90a91b8a61553e1d0dafa4896c5d89b3584dd8",
+    "patched_sha256": "2a50e742d0eee9aeec686ac768b3ca1ea2828376477d7e9dd83e84739a03d895"
+  },
+  {
+    "id": "mendicants-perfect-self",
+    "package": "Dsze-Mendicants-0.3.0",
+    "archive_path": "plugins/SideLoader/Items/Perfect Self/Perfect Self.xml",
+    "sha256": "d0369c533ad8214ec9908b449d057db9b6aa98e9836359339b99a075acf37108",
+    "patched_sha256": "01ba3c74be53459f5071b1921cd813f1cd6d2e20acbebbdb77caffd1fb5e038d"
+  },
+  {
+    "id": "mendicants-clarity-mana",
+    "package": "Dsze-Mendicants-0.3.0",
+    "archive_path": "plugins/SideLoader/StatusEffects/Speed Up/Speed Up.xml",
+    "sha256": "bccd3b3c0be54eb946a91a160d93ae1964e4e68c53cb721d2d0c531eaeef0e78",
+    "patched_sha256": "8e5402811012c12b61077ca737cf1ccf481d122b1c424292a67037ce30cfe7c4",
+    "upgrade_hashes": [
+      "349790b0ea0c719e4936c8b0b0ed6bd3c6bf8706ffc3619aeaaf0314cf3d789d"
+    ]
+  },
+  {
+    "id": "poison-arrow-recipe-drop",
+    "package": "Schnabeldoktor-DLC_Arrows_outside_of_Caldera-1.1.1",
+    "archive_path": "plugins/SideLoader/DropTables/Dropper.Recipe_Poison_arrow.xml",
+    "sha256": "ac42571eeaca5c9811e98cdc0076e486d7b16ce8609adb974e383fcd39701587",
+    "patched_sha256": "be7695fd1cfbe8efa2e99a7fe6af33697615e5fddf4dd1489c6f69a2b1ff1cf1"
+  },
+  {
+    "id": "massa-alba-status-selectors",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Items/-37015_Massa Alba/-37015_Massa Alba.xml",
+    "version_note": "Supported by exact XML fingerprints; package version not established.",
+    "sha256": "3274051514bd9eeab28fd9b86fc5e266eff8b6028bca92be0619ce7b77a2a653",
+    "patched_sha256": "c397b7c23f75045afd744fa353e87f77faa406c436246441f4d1a08ac44298b3"
+  },
+  {
+    "id": "alchemist-lamp-spawn-identity",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/ItemSources/LampScenery.xml",
+    "version_note": "Supported by exact XML fingerprints; package version not established.",
+    "sha256": "bf81913563c18c0e49af9bee2900ba5b355deabe09216f98c37e5792d1e22a9d",
+    "patched_sha256": "0d9c10342fffc5a750d27f9389864cf087c17b639390bbf1932cca0745302f2b"
+  },
+  {
+    "id": "alchemist-idle-cierzo",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Visiting_Alchemist.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints.",
+    "sha256": "3b5f6066c930e1cb47c8d43d5a2c8c00b31a5a9b8606576f462fde23a805a647",
+    "patched_sha256": "6d6953bb47ea1a3943a7466fcf72ff791f9e04523c1f63a38e2d7ee4a35457b1"
+  },
+  {
+    "id": "alchemist-idle-berg",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Wandering_Alchemist.xml",
+    "version_note": "Optional Alchemist 1.1.9: fixes idle casting and removes an obsolete unresolved training entry; quest clues retained.",
+    "sha256": "3f1887275bfa1b8689b58067f5d2052b87e1c3d0a762f84a7dcb0152eaa3ba32",
+    "patched_sha256": "ca4cd0f9ae9728ea214a1f5b0d589027fa4ce04620feabc528434fa43a702fd7",
+    "upgrade_sha256": [
+      "1fa5deeeaffe0787e784a8470546fdf01fb0f8e7cdee756b0020e484e5851f87"
+    ]
+  },
+  {
+    "id": "alchemist-idle-monsoon",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Scholar_Alchemist.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints.",
+    "sha256": "e2e95e4cf7f45a6b1915b306dac7499e9ccb0f54220c32900f7d01868841747e",
+    "patched_sha256": "c8c66b6480cfbb8e55acd053ed500c0ed10f0f0d4343bd29b5843d43c5dc2e7b"
+  },
+  {
+    "id": "alchemist-idle-levant",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Merchant_Alchemist.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints.",
+    "sha256": "5134e31eed64bd6729c3631b41a15e5500fb66145b20a9b2db3b0a4a65e43341",
+    "patched_sha256": "77eac4a5edac531924ab968dde3c3724c8db5a63e5520a8c7f207be3daccc71d"
+  },
+  {
+    "id": "alchemist-idle-abrassar",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Alchemist_Trainer.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints.",
+    "sha256": "9c4d9b2f6760973af4808eee84f092cc19dde6266d39ab56ccfa00f2cc90fd44",
+    "patched_sha256": "0c06170c2b43ad390fdd2d3ffb1cf29599d212c4023609a58293d77f558ed625"
+  },
+  {
+    "id": "shared-recipes-join",
+    "package": "blueishdomdev-SharedRecipes-1.0.1",
+    "archive_path": "SharedRecipes.dll",
+    "sha256": "ade46f9e89e4211c3ad4fe74d57214d362e464dfcdcb1f2961b7b9ef01327cc3",
+    "patched_sha256": "6cd9b677d8f44b8ac66092eb33fc933615a819fe17374aa2618c4fa012b145cf"
+  },
+  {
+    "id": "avatar-aang-idle-pose",
+    "package": "Serious_Himself-Avatar_SKilltrees_DE-0.4.0",
+    "archive_path": "Plugins/SideLoader/Characters/AangBender.xml",
+    "sha256": "4bd07ee664aa44ac276dd09968ef38dcede0b30cf0a395df3aa2620027b87e7d",
+    "patched_sha256": "3459b89827c6a7e5738eb65e26163b25965617104fefacdafd4fc5ac96c8c8aa"
+  },
+  {
+    "id": "avatar-katara-idle-pose",
+    "package": "Serious_Himself-Avatar_SKilltrees_DE-0.4.0",
+    "archive_path": "Plugins/SideLoader/Characters/AssasinKatara.xml",
+    "sha256": "3d40e9047b89ffad7106d4ff0be0edcfc81e58a38b0a7563731bb35cc799d66a",
+    "patched_sha256": "48f27ad3165453f969b31e182f9312c6dfc21bba6507729a7f8f435e53e276a6"
+  },
+  {
+    "id": "avatar-soka-idle-pose",
+    "package": "Serious_Himself-Avatar_SKilltrees_DE-0.4.0",
+    "archive_path": "Plugins/SideLoader/Characters/PaladinSoka.xml",
+    "sha256": "f3e58a99b24894bf525831bb815545f2581b90a504e3d186c1b71336a9333f0a",
+    "patched_sha256": "48f7a92dc3fdfda8e48e010549f3cfeee26036e5188f5253f66ead07cda4cfc6"
+  },
+  {
+    "id": "dragonknight-cauterize-effects",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/SideLoader/Items/-1002_Cauterize Wounds/-1002_Cauterize Wounds.xml",
+    "sha256": "aae5722a3539010a129ab87c1055eeac28d3e7166ef5530e3ab32ff666afec34",
+    "patched_sha256": "9dfb99a6be7758d130567ad65653cb013d5a8fd1a5d47776c810eecbb524d892"
+  },
+  {
+    "id": "dragonknight-last-stand-blast",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/SideLoader/Items/-1006_Last Stand/-1006_Last Stand.xml",
+    "sha256": "d0db96fd222172f7a55d911269157e0d21e2f266da2a40712f66a442e839aadf",
+    "patched_sha256": "edbc6afe28d49e5a5e3f61556c2b750a5d9ea57c5f0f1c8b53e5270117690382"
+  },
+  {
+    "id": "immersive-clock",
+    "package": "RobOne-ImmersiveTime-1.0.0",
+    "archive_path": "plugins/ImmersiveTime/ImmersiveTime.dll",
+    "sha256": "a20ce5606d420fb644d05c64716f0be6a1c2b4235d3a8c2a68526ece279ada30",
+    "patched_sha256": "9f30fee3cfdb597f71aa52cd272102779015c0e264fced4c3ededf1d7ca68a8a"
+  }
+]
