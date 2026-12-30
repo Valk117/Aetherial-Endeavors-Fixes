@@ -1,28 +1,48 @@
 # Aetherial Endeavors Fixes 0.1.61
 
-Compatibility fixes for the Aetherial Endeavors modpack in **Outward Definitive Edition**. This cumulative build covers area changes, co-op, NPCs, quests, equipment, skills and other interactions between mods.
+A compatibility mod for **Aetherial Endeavors** in **Outward Definitive Edition**. It fixes interactions between mods that affect area loading, co-op, quests, NPCs, skills and equipment.
 
-**[Download the tested 0.1.61 ZIP](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/download/v0.1.61/Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip)** · [Browse all 154 C# files](source/src) · [Build from source](source/README.md) · [Test results and removal checks](TESTING.md)
+**[Download 0.1.61](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/tag/v0.1.61)** · [Browse 154 C# files](https://github.com/Valk117/Aetherial-Endeavors-Fixes/tree/v0.1.61/source/src) · [Build instructions](source/README.md) · [Tests and checksums](TESTING.md) · [Changelog](CHANGELOG.md)
 
-## What changed in 0.1.61
+## What runs when Outward starts
 
-Fixes applies compatibility changes **in memory for the current game session**. Other mods keep their installed DLL and XML files. Removing the patcher and runtime and restarting Outward stops these changes. Ordinary game progress, settings and logs can remain.
+Fixes checks the installed mods and applies compatible changes **in memory for that session**. Fixes leaves other mods’ DLLs, XML files and folders unchanged. Close Outward, remove both Fixes components and restart to stop the patches.
 
-The package contains two assemblies, `AetherialEndeavorsFixes.Patcher.dll` and `AetherialEndeavorsFixes.Runtime.dll`, both version `0.1.61.0`. The [build script](source/Build-From-Source.ps1) compiles helper methods into the patcher. There are no embedded helper DLLs or separate installers.
+The [installable ZIP](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/download/v0.1.61/Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip) contains two DLLs, both version `0.1.61.0`.
 
-## Code guide
-
-| What to check | Where to look |
+| Component | What it does |
 | --- | --- |
-| How the patcher checks supported versions and prepares changes | [Preloader](source/src/Preloader.cs), [repair engine](source/src/RepairEngine.cs), [repair rules](source/src/KnownRepairs.cs) and [supported locations](source/SupportedLocations.json) |
-| How BepInEx loads the corrected copies for this session | [Session loader](source/src/SessionLoader.cs) and [runtime file checks](source/src/RuntimeFiles.cs) |
-| How SideLoader reads corrected content | [SideLoader content](source/src/SideLoaderContent.cs), [pack handling](source/src/SideLoaderPacks.cs) and [trainer checks](source/src/TrainerPrerequisiteFix.cs) |
-| How helper methods are applied | [In-memory helpers](source/src/InMemoryHelpers.cs) and [member signatures](source/src/HelperSignatures.cs) |
-| Where the gameplay patches start | [Runtime plugin](source/src/RuntimePlugin.cs) |
+| [AetherialEndeavorsFixes.Patcher.dll](source/src/Preloader.cs) | Prepares verified copies of supported mods and supplies them to BepInEx and SideLoader during loading. |
+| [AetherialEndeavorsFixes.Runtime.dll](source/src/RuntimePlugin.cs) | Applies gameplay and compatibility patches while Outward runs. |
 
-The [package README](package/README.md) describes the fixes, co-op behavior and balance changes. See the [manifest](package/manifest.json) for dependencies and the [changelog](CHANGELOG.md) for individual changes.
+The [build script](source/Build-From-Source.ps1) compiles helper methods directly into the patcher. The ZIP contains no embedded assemblies, separate helper DLLs or installer.
 
-**Upgrading from an older build**  
-Earlier versions could edit other mods on disk. Removing 0.1.61 cannot undo those older edits. Reinstall affected mods from their original packages for a clean baseline. The [0.1.59 source snapshot](https://github.com/Valk117/Aetherial-Endeavors-Fixes/tree/41249f19db9526b792f250958ce8e0de01117454) remains available for comparison.
+## Reviewing the code
 
-[Credits](CREDITS.md) · [MIT license](LICENSE) for the project's own code. Game and third-party mod assemblies are local build references and are excluded from the release.
+| Question | Where to look |
+| --- | --- |
+| Which files qualify for changes? | The [repair engine](source/src/RepairEngine.cs#L91-L161) checks file fingerprints against the [rules](source/src/KnownRepairs.cs). The [file index](source/SupportedLocations.json) lists these 93 rules. Gameplay patches run separately. |
+| How are DLLs loaded? | The [session loader](source/src/SessionLoader.cs#L39-L123) hooks two BepInEx loading paths and rechecks each registered file before loading the copy from memory. |
+| How does SideLoader get corrected XML? | [Content reads](source/src/SideLoaderContent.cs#L142-L168) and [active loader checks](source/src/RuntimeFiles.cs#L39-L74) keep the changes tied to the supported SideLoader instance. |
+| How are missing folders handled? | [Kazite Blademaster](source/src/KazitePackRepair.cs#L21-L90) can use a verified local cache. [Loki’s Backpack Enchantments](source/src/LokisBackpackPackRepair.cs#L19-L62) uses verified installed files. Both supply [virtual folders](source/src/SideLoaderContent.cs#L26-L72) in memory. |
+| Where did the old helper assemblies go? | [Helper methods](source/src/InMemoryHelpers.cs) and [member signatures](source/src/HelperSignatures.cs) are part of the patcher. |
+| What can remain after removal? | Review [settings, save data and logs](TESTING.md#what-can-remain-after-removal). |
+
+**Removal check** · The full-pack tests found **0 changes across 14,021 files** outside Fixes in the plugin and patcher folders. A separate uninstall test found **0 active Fixes patches** after restarting. [See the method and results](TESTING.md).
+
+## Versions and dependencies
+
+The [manifest](package/manifest.json) lists BepInExPack Outward 5.4.19 and SideLoader 3.8.4. The [player guide](package/README.md) covers gameplay changes and pack defaults.
+
+Earlier builds could change installed files. Removing this release cannot undo those edits. Reinstall affected mods from their original packages for a clean comparison. The [original 0.1.59 upload](https://github.com/Valk117/Aetherial-Endeavors-Fixes/tree/41249f19db9526b792f250958ce8e0de01117454) remains in the history. It predates the later manual 0.1.59 fixes.
+
+## Credits
+
+See the [package credits](CREDITS.md) and [project list](source/SupportedLocations.json). Additional acknowledgements go to the creators of these mods.
+
+- blueishdomdev for SharedRecipes, Dsze for Mendicants and RobOne for ImmersiveTime
+- Schnabeldoktor for Alchemist and DLC Arrows, and Steadfasty for Warlock Skill Tree
+- saifa for Kazite Blademaster, Outward_Modding for Loki’s Backpack Enchantments and vik for Backpack Additions
+- Tchernobill for Fast Load, ModifAmorphic for RespecPotions and Transmorphic, feykat for Elemental Armory and Zenethian for Hold to Aim Bows
+
+The [MIT license](LICENSE) applies to this project’s own code. The game and third-party mods retain their own licenses and are installed separately.

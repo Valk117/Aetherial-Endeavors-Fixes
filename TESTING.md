@@ -1,43 +1,82 @@
-# Aetherial Endeavors Fixes 0.1.61 verification
+# Checking Aetherial Endeavors Fixes 0.1.61
 
-[Download the tested package](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/download/v0.1.61/Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip) · [Source](source/src) · [Build instructions](source/README.md)
+[Release and downloads](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/tag/v0.1.61) · [Tagged source](https://github.com/Valk117/Aetherial-Endeavors-Fixes/tree/v0.1.61/source/src) · [Build instructions](source/README.md) · [SHA-256 checksums](#sha-256-checksums)
 
-| File | SHA-256 |
+**Both full-pack runs finished with zero errors.** All 14,021 checked files outside Fixes in the plugin and patcher folders kept their original hashes. After removal, the next launch loaded zero Fixes assemblies and registered zero Fixes patches.
+
+## Reproduce the removal check
+
+Use an isolated Outward Definitive Edition Mono profile with BepInExPack Outward 5.4.19, SideLoader 3.8.4 and the mods you want to check. Start with clean copies. Earlier builds could leave files changed on disk.
+
+1. Launch once without Fixes, then close Outward. Record the file names and SHA-256 hashes under `BepInEx/plugins`, `BepInEx/patchers` and `BepInEx/core`. Keep the comparison outside those folders.
+2. Install [**Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip**](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/download/v0.1.61/Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip). GitHub’s two “Source code” archives are for building. The installable ZIP contains the two DLLs below and six package files.
+3. Launch the game. In `BepInEx/LogOutput.log`, look for `Session-only loader ready` and `Running fixes runtime 0.1.61.0`. With the supported SideLoader copy, also check for `Session loaded SideLoader from SideLoader.dll`. Keep a copy of the log before restarting.
+4. Close Outward. Uninstall Fixes through the mod manager. For a manual install, remove only the Fixes package folders or its files from both locations below. Leave BepInEx, SideLoader and the other mods in place.
+5. Relaunch, close Outward and compare the same files with step 1. SideLoader should load normally. The Fixes startup messages should be absent and the original files should match. Reinstalling Fixes should restore its startup messages.
+
+| Under the active profile’s `BepInEx` folder | File to check |
 | --- | --- |
-| Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip | 3E7D731C62A66ACE39B564CBDA3AD4A72BF7266E3769D7BCE60065BBE4619173 |
-| AetherialEndeavorsFixes.Patcher.dll | 8D7ADB0A9BFDA1B6BD0D08CBC63E5B670E0F3A2809C8F597A4F5CB9C55959A96 |
-| AetherialEndeavorsFixes.Runtime.dll | 1BD578232CBAA1E08EB4017E3C7AD039FBC77AB4769892435CF8C87E662E30CA |
+| `patchers` | `AetherialEndeavorsFixes.Patcher.dll` |
+| `plugins` | `AetherialEndeavorsFixes.Runtime.dll` |
 
-These hashes identify the original package and its two DLLs. A local rebuild can have a different compiler timestamp and module identifier. The checks below cover offline play, split-screen and removal. They do not establish online multiplayer behavior or compatibility with every mod version.
+A manager may put each DLL inside a subfolder called `Outwardz-Aetherial_Endeavors_Fixes`. Check both locations for old manual copies if the messages still appear after removal.
 
-## What changed for review
+## What can remain after removal
 
-1. **Uninstallability.** Fixes no longer rewrites DLLs or XML in the installed mods. The patcher reads local inputs, checks supported file fingerprints and prepares corrected copies in memory. Two BepInEx loading hooks, `Chainloader.Start` and `Utility.TryResolveDllAssembly`, select those copies. SideLoader receives corrected reads for the session. This is runtime patching of supported local mods. It does not install replacement mods or an updater.
-2. **Assembly names and contents.** Only `AetherialEndeavorsFixes.Patcher.dll` and `AetherialEndeavorsFixes.Runtime.dll` ship. Both identify as 0.1.61.0. No additional assemblies are embedded. The former helper logic is compiled into the named patcher. Some internal classes retain version suffixes to identify earlier repair implementations.
-3. **Settings and data.** BepInEx may retain the Fixes configuration and logs. New characters enable the game’s Show HUD preference. Normal gameplay changes such as learned recipes and restored trainers can remain in saves. With Shared Recipes installed, recipe IDs pass through the game’s co-op session. Fixes does not transmit diagnostics to an external service. The README separates skill balance, town banking and the HUD default from bug fixes. The changelog describes the individual changes.
+- **Settings and logs.** BepInEx can keep logs and the Fixes configuration. For a fresh pack profile, [Fast Load defaults](source/src/RuntimeFiles.cs#L78-L159) use a fingerprint stored in Fixes’ own configuration. Editing Fast Load settings disables the override.
+- **Game preferences and progress.** The game can save the [Show HUD preference](source/src/FreshCharacterHud.cs#L31-L49) for a new character. Learned recipes and other normal gameplay changes can remain in saves.
+- **Earlier file changes.** This version cannot restore files already changed by older builds. Reinstall affected mods from clean packages if needed.
 
-## Reproducing the removal check
+Diagnostics stay local. When SharedRecipes is active, [recipe IDs pass between players](source/src/SharedRecipeCoop.cs#L199-L213) through the game’s co-op session.
 
-Start with a fresh Outward Definitive Edition Mono profile with BepInExPack Outward 5.4.19 and SideLoader 3.8.4. Take hashes of other mods’ installed DLLs and content. Earlier Fixes releases can leave existing disk changes and should be excluded from this baseline.
+## Full modpack tests
 
-Install the two components in the ZIP’s BepInEx routes. Start the game and check the log for `Session-only loader ready` and `Running fixes runtime 0.1.61.0`. Close Outward, uninstall the two components and relaunch. The two startup markers should disappear, SideLoader should still load and the previous hashes should match. Reinstalling should restore the markers.
+| Offline run | Errors | Existing warnings | Checks |
+| --- | ---: | ---: | --- |
+| Copied solo save | 0 | 99 | Area travel, quest restoration, merchants and trainers |
+| Two new split-screen characters | 0 | 100 | Both players reached Cierzo with their HUDs visible |
 
-## Results for this ZIP
+The Unity and BepInEx logs matched the existing warning lists. Both runs recorded 273 distinct patch registrations. Each of the four trainer corrections ran once. A reload with 20 quests queued no old popups. Separate checks confirmed that new quest updates and completions still appeared.
 
-Two full-pack runs used a copied solo save and two fresh split-screen characters. Both completed with no errors. The solo run matched all 99 previously recorded warnings and the split-screen run matched all 100. The latter reached Cierzo with both HUDs visible. Each of the four supported trainer corrections registered once. The 14,021 files checked under plugins and patchers outside Fixes, including the observer, were unchanged.
+These runs did not test online multiplayer, every third-party version or every route through the game.
 
-For five additional launches, I used a disposable profile with SideLoader and a smaller set of affected mods. I compared both Unity and BepInEx logs. The observer ran only in the test profiles.
+## Isolated removal and compatibility tests
 
-| Launch | Fixes assemblies | Patch targets | Unity exception entries |
+The smaller profile used a subset of mods, including SideLoader, Custom Attributes, Immersive Time and Proboina’s Backpack Expansion. A local observer counted active patch targets. Its counts differ from the full pack. The observer is excluded from the release. The removal test took out both Fixes folders while the game was closed. It did not exercise a manager’s uninstall button.
+
+| Launch | Fixes DLLs loaded | Fixes targets | Unity exceptions |
 | --- | ---: | ---: | ---: |
-| Installed with supported SideLoader | 2 | 131 | 0 |
-| Simulated unrecognized SideLoader | 2 | 124 | 2 |
-| Fixes removed and original SideLoader restored | 0 | 0 | 5 |
-| Reinstalled with supported SideLoader | 2 | 131 | 0 |
-| Supported SideLoader previously repaired by an older release | 2 | 131 | 0 |
+| Clean supported install | 2 | 131 | 0 |
+| Reinstalled after removal | 2 | 131 | 0 |
+| Recognized SideLoader copy previously repaired by an older build | 2 | 131 | 0 |
 
-All 360 pre-existing files in the smaller test profile’s plugins, patchers and core directories retained their original hashes after each test. The six configuration files had the same hashes from the first run through the last. I removed the package folders between launches to test uninstallation. I did not use a mod manager’s uninstall button.
+**Two deliberate comparisons produced exceptions.**
 
-For the unsupported case I changed the fingerprint of a disposable SideLoader copy without changing its executable code. The runtime kept the original Thief XML and disabled the associated equipment bonus. Two original enchantment errors matched the unpatched control. The unrelated Immersive Time and Custom Attributes fixes remained active. Restoring the supported loader and reinstalling Fixes cleared these errors. A pre-existing Custom Attributes version warning appeared on every small-profile launch.
+- **Fixes removed.** With the original SideLoader restored, zero Fixes DLLs and zero Fixes targets loaded. The unpatched profile logged five exceptions.
+- **Unrecognized SideLoader.** The test changed the fingerprint of a disposable copy while preserving its executable code. Fixes left the original Thief XML in use and skipped its equipment bonus. Two exceptions matched the unpatched profile. Immersive Time and Custom Attributes fixes stayed active, with 124 total targets. Restoring the supported loader and reinstalling Fixes cleared the exceptions.
 
-The trainer checks ignored backup-only XML files. The full pack still applied all four trainer corrections. The changelog covers removal of older manual copies. The package contains no installer, source archive, test observer, game DLL or bundled third-party mod DLL. The [source and build instructions](source/README.md) are in this repository.
+All 360 pre-existing files checked in the smaller profile retained their hashes. Six configuration files also matched across launches after the first run. A pre-existing Custom Attributes version warning appeared in all five runs.
+
+## SHA-256 checksums
+
+Compare the downloaded files with the values below. Both DLLs report version `0.1.61.0`. The assembly checks covered 617 patcher methods and 1,336 runtime methods. They found no embedded assemblies or references to the older numbered template assemblies.
+
+**Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip**
+
+```text
+3E7D731C62A66ACE39B564CBDA3AD4A72BF7266E3769D7BCE60065BBE4619173
+```
+
+**AetherialEndeavorsFixes.Patcher.dll**
+
+```text
+8D7ADB0A9BFDA1B6BD0D08CBC63E5B670E0F3A2809C8F597A4F5CB9C55959A96
+```
+
+**AetherialEndeavorsFixes.Runtime.dll**
+
+```text
+1BD578232CBAA1E08EB4017E3C7AD039FBC77AB4769892435CF8C87E662E30CA
+```
+
+GitHub’s [tagged source ZIP](https://github.com/Valk117/Aetherial-Endeavors-Fixes/archive/refs/tags/v0.1.61.zip) contained all 167 files from the release commit. The build script compiled all 154 C# files. Both rebuilt DLLs matched the packaged binaries after excluding the compiler timestamp and the per-build module identifier. The checksums above are for the original release files.
