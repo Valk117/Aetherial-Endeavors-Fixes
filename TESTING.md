@@ -2,7 +2,7 @@
 
 [Release and downloads](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/tag/v0.1.61) · [Tagged source](https://github.com/Valk117/Aetherial-Endeavors-Fixes/tree/v0.1.61/source/src) · [Build instructions](source/README.md) · [SHA-256 checksums](#sha-256-checksums)
 
-**Both full-pack runs finished with zero errors.** All 14,021 checked files outside Fixes in the plugin and patcher folders kept their original hashes. After removal, the next launch loaded zero Fixes assemblies and registered zero Fixes patches.
+**Both full-pack runs finished with zero errors.** All 14,021 checked files outside Fixes in the plugin and patcher folders kept their original hashes. In a separate removal test on a smaller profile, the next launch loaded zero Fixes assemblies and registered zero Fixes patches.
 
 ## Reproduce the removal check
 
@@ -24,7 +24,7 @@ A manager may put each DLL inside a subfolder called `Outwardz-Aetherial_Endeavo
 ## What can remain after removal
 
 - **Settings and logs.** BepInEx can keep logs and the Fixes configuration. For a fresh pack profile, [Fast Load defaults](source/src/RuntimeFiles.cs#L78-L159) use a fingerprint stored in Fixes’ own configuration. Editing Fast Load settings disables the override.
-- **Game preferences and progress.** The game can save the [Show HUD preference](source/src/FreshCharacterHud.cs#L31-L49) for a new character. Learned recipes and other normal gameplay changes can remain in saves.
+- **Game preferences and progress.** The game can save the [Show HUD preference](source/src/FreshCharacterHud.cs#L31-L49) for a new character. Learned recipes can remain in saves. For specific [Harmattan trainers](source/src/HarmattanLeoPlacementFix.cs#L70-L111), the mod corrects position, health and death flags in SideLoader records. Outward can keep these corrections when it saves.
 - **Earlier file changes.** This version cannot restore files already changed by older builds. Reinstall affected mods from clean packages if needed.
 
 Diagnostics stay local. When SharedRecipes is active, [recipe IDs pass between players](source/src/SharedRecipeCoop.cs#L199-L213) through the game’s co-op session.
@@ -42,7 +42,7 @@ These runs did not test online multiplayer, every third-party version or every r
 
 ## Isolated removal and compatibility tests
 
-The smaller profile used a subset of mods, including SideLoader, Custom Attributes, Immersive Time and Proboina’s Backpack Expansion. A local observer counted active patch targets. Its counts differ from the full pack. The observer is excluded from the release. The removal test took out both Fixes folders while the game was closed. It did not exercise a manager’s uninstall button.
+The smaller profile included SideLoader, Custom Attributes, Immersive Time and Proboina’s Backpack Expansion. A local observer counted active patch targets at the offline menu. The observer is a test tool and is excluded from the release.
 
 | Launch | Fixes DLLs loaded | Fixes targets | Unity exceptions |
 | --- | ---: | ---: | ---: |
@@ -50,12 +50,11 @@ The smaller profile used a subset of mods, including SideLoader, Custom Attribut
 | Reinstalled after removal | 2 | 131 | 0 |
 | Recognized SideLoader copy previously repaired by an older build | 2 | 131 | 0 |
 
-**Two deliberate comparisons produced exceptions.**
+**Removal and reinstall.** The test removed only the two Fixes folders with the game closed. It did not use a mod manager’s uninstall button. The original SideLoader DLL was already in place and its hash matched before launch. No Fixes assemblies or patches loaded. The same five Unity exceptions appeared before installation and after removal. Each message and the two lines that followed matched the baseline. Reinstalling Fixes brought the count back to zero.
 
-- **Fixes removed.** With the original SideLoader restored, zero Fixes DLLs and zero Fixes targets loaded. The unpatched profile logged five exceptions.
-- **Unrecognized SideLoader.** The test changed the fingerprint of a disposable copy while preserving its executable code. Fixes left the original Thief XML in use and skipped its equipment bonus. Two exceptions matched the unpatched profile. Immersive Time and Custom Attributes fixes stayed active, with 124 total targets. Restoring the supported loader and reinstalling Fixes cleared the exceptions.
+**Unsupported file check.** For one separate launch, the test script changed the fingerprint of a disposable SideLoader copy without changing its executable code. Fixes skipped the Thief XML change and its equipment bonus. The two original Thief exceptions returned. The Immersive Time and Custom Attributes fixes stayed active, with 124 targets in total. The test script restored its disposable copy at the end of this check, before the removal test.
 
-All 360 pre-existing files checked in the smaller profile retained their hashes. Six configuration files also matched across launches after the first run. A pre-existing Custom Attributes version warning appeared in all five runs.
+The test script also restored the disposable profile’s original SideLoader after the older-version test. After each check, all 360 pre-existing files under plugins, patchers and core matched their original hashes. Six configuration files also matched across launches after the first run. A pre-existing Custom Attributes version warning appeared in all five runs.
 
 ## SHA-256 checksums
 
