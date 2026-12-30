@@ -1,0 +1,475 @@
+[
+  {
+    "id": "shinobi-cooldown-owner",
+    "package": "IggyTheMad-TrainersOfAurai-6.0.2",
+    "archive_path": "plugins/TrainersOfAurai.dll"
+  },
+  {
+    "id": "immersive-clock",
+    "package": "RobOne-ImmersiveTime-1.0.0",
+    "archive_path": "plugins/ImmersiveTime/ImmersiveTime.dll"
+  },
+  {
+    "id": "customattributes-leech",
+    "package": "IggyTheMad-CustomAttributes-1.1.0",
+    "archive_path": "plugins/CustomAttributes.dll"
+  },
+  {
+    "id": "dragonknight-helper",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/Dragon Knight.dll"
+  },
+  {
+    "id": "skiplogos-field",
+    "package": "Jdbye-Skip_Logos-1.3.1",
+    "archive_path": "plugins/SkipLogos.dll"
+  },
+  {
+    "id": "priests-prayers-xml",
+    "package": "Proboina-WeaponBalancePatch-1.8.1",
+    "archive_path": "plugins/SideLoader/Enchantments/-30433_ Giantkind Priest Prayers.xml"
+  },
+  {
+    "id": "palladium-knuckles-xml",
+    "package": "stormcancer-Weaponry_and_Enchantments_Additions-1.3.9",
+    "archive_path": "plugins/Sideloader/Items/2160080_Palladium Knuckles/2160080_Palladium Knuckles.xml"
+  },
+  {
+    "id": "sideloader-content",
+    "package": "sinai-dev-SideLoader-3.8.4",
+    "archive_path": "plugins/SideLoader.dll"
+  },
+  {
+    "id": "npc-loot-iteration",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/JohBenjiNPCWeapons.dll"
+  },
+  {
+    "id": "extended-event-log",
+    "package": "SLExtendedEffects-SideLoader_ExtendedEffects-1.3.2",
+    "archive_path": "plugins/SideLoader_ExtendedEffects.dll"
+  },
+  {
+    "id": "mark-appearance",
+    "package": "MagesofAurai-MagesofAruai-1.0.8",
+    "archive_path": "plugins/SideLoader/Characters/Mark.xml"
+  },
+  {
+    "id": "flash-freeze-stat",
+    "package": "Nexus_010-Sigil_Magic_Revamped-1.0.2",
+    "archive_path": "plugins/SideLoader/StatusEffects/46_FlashFreeze/45_FlashFreeze.xml"
+  },
+  {
+    "id": "freeze-template",
+    "package": "MagesofAurai-MagesofAruai-1.0.8",
+    "archive_path": "plugins/SideLoader/StatusEffects/Freeze/Freeze.xml"
+  },
+  {
+    "id": "migraine-template",
+    "package": "Steadfasty-Conventional_Magic_Skill_Tree-1.0.9",
+    "archive_path": "plugins/SideLoader/StatusEffects/Mild Migraine/Mild Migraine.xml"
+  },
+  {
+    "id": "ice-nova-chill",
+    "package": "Steadfasty-Conventional_Magic_Skill_Tree-1.0.9",
+    "archive_path": "plugins/SideLoader/Items/Ice Nova/Ice Nova.xml"
+  },
+  {
+    "id": "lost-memories-mana",
+    "package": "stormcancer-Cursed_Diseases-1.1.5",
+    "archive_path": "plugins/Sideloader/StatusEffects/Lost Memories (-23317)/Lost Memories (-23317).xml"
+  },
+  {
+    "id": "thief-equipment",
+    "package": "Proboina-Proboinas_Backpack_Expansion-1.1.1",
+    "archive_path": "plugins/SideLoader/Enchantments/-30442_ Thief.xml"
+  },
+  {
+    "id": "song-plagues-hive",
+    "package": "stormcancer-Classfixes_Part_1-4.0.2",
+    "archive_path": "plugins/SideLoader/StatusEffects/-35540_Song of Plagues/Song of Plagues (-35540).xml"
+  },
+  {
+    "id": "frozen-avatar-family",
+    "package": "Avrixel-Primordial_Series_Frozen_Vanguard-1.3.1",
+    "archive_path": "plugins/SideLoader/StatusEffects/FrostJuggernaut/FrostJuggernaut.xml"
+  },
+  {
+    "id": "grinding-tools-cleanup",
+    "package": "stormcancer-Cooking_Master-1.0.3",
+    "archive_path": "plugins/SideLoader/StatusEffects/-36001_grindingtools/grindingtools (-36001).xml"
+  },
+  {
+    "id": "crawlberry-corruption",
+    "package": "stormcancer-Cooking_Master-1.0.3",
+    "archive_path": "plugins/SideLoader/Items/-36058_Crawlberry Cake/-36058_Crawlberry Cake.xml"
+  },
+  {
+    "id": "trail-blaze-status",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/SideLoader/Items/-1007_Trailblaze/-1007_Trailblaze.xml"
+  },
+  {
+    "id": "heal-self-poison",
+    "package": "Steadfasty-Conventional_Magic_Skill_Tree-1.0.9",
+    "archive_path": "plugins/SideLoader/Items/Heal Self/Heal Self.xml"
+  },
+  {
+    "id": "decay-sigil-family",
+    "package": "stormcancer-Classfixes_Part_3-2.1.6",
+    "archive_path": "plugins/SideLoader/Items/-35006_Decay Sigil/-35006_Decay Sigil.xml"
+  },
+  {
+    "id": "shinobi-scroll-tag",
+    "package": "IggyTheMad-TrainersOfAurai-6.0.2",
+    "archive_path": "plugins/SideLoader/Items/-2150_NinjaScroll/NinjaScroll.xml"
+  },
+  {
+    "id": "runic-halberd-tag",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525240-Runic_Halberd/Runic Halberd.xml"
+  },
+  {
+    "id": "vendavel-after-load",
+    "package": "IggyTheMad-QuestsOfAurai-1.0.0",
+    "archive_path": "plugins/QuestsOfAurai.dll"
+  },
+  {
+    "id": "communicator-optional-overrides",
+    "package": "GymMed-Mods_Communicator-1.2.0",
+    "archive_path": "plugins/OutwardModsCommunicator.dll"
+  },
+  {
+    "id": "generous-health-family",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/SideLoader/StatusEffects/-40202_Generous Health Recovery/-40202_Generous Health Recovery.xml"
+  },
+  {
+    "id": "golden-medicament-cures",
+    "package": "stormcancer-Weaponry_and_Enchantments_Additions-1.3.9",
+    "archive_path": "plugins/Sideloader/StatusEffects/Golden Medicament (-23316)/Golden Medicament (-23316).xml"
+  },
+  {
+    "id": "permafrost-application",
+    "package": "Avrixel-Primordial_Series_Frozen_Vanguard-1.3.1",
+    "archive_path": "plugins/SideLoader/Items/DebugAddPerma/DebugAddPerma.xml"
+  },
+  {
+    "id": "caldera-chef-icon",
+    "package": "Blackrose-Blackrose_Cooking_Master-1.1.0",
+    "archive_path": "plugins/SideLoader/Characters/CalderaChef-blackrose.xml"
+  },
+  {
+    "id": "cheese-base-visual",
+    "package": "Blackrose-Blackrose_Cooking_Master-1.1.0",
+    "archive_path": "plugins/SideLoader/Items/-58000_Cheese/-58000_Cheese.xml"
+  },
+  {
+    "id": "gargoyle-blade-effect",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/SideLoader/Items/-40106_Draw Gargoyle Blade/-40106_Draw Gargoyle Blade.xml"
+  },
+  {
+    "id": "gargoyle-mace-effect",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/SideLoader/Items/-40105_Draw Gargoyle Mace/-40105_Draw Gargoyle Mace.xml"
+  },
+  {
+    "id": "greater-mana-effect",
+    "package": "Spaceman-Alchemical_Expansion-1.0.0",
+    "archive_path": "plugins/SideLoader/StatusEffects/greaterManaRegenerationEffect/greaterManaRegenerationEffect.xml"
+  },
+  {
+    "id": "enchantments-viewer-descriptions",
+    "package": "GymMed-Enchantments_Viewer-1.0.2",
+    "archive_path": "plugins/OutwardEnchantmentsViewer.dll",
+    "version_note": "Viewer 1.0.2 uses the file repair. Verified Viewer 2.0.1 uses runtime patches only."
+  },
+  {
+    "id": "deferred-runic-arsenal",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/RunicArsenal.dll"
+  },
+  {
+    "id": "deferred-runic-dagger",
+    "package": "MEROFOS-RunicDagger-0.1.12",
+    "archive_path": "plugins/RunicDagger.dll"
+  },
+  {
+    "id": "deferred-runic-blades",
+    "package": "MEROFOS-CraftableRunicBlades-0.1.6",
+    "archive_path": "plugins/CraftableRunicBlades.dll"
+  },
+  {
+    "id": "crusader-effect-name",
+    "package": "ehaugw-Crusader-5.3.13",
+    "archive_path": "plugins/Crusader.dll"
+  },
+  {
+    "id": "relic-effect-name",
+    "package": "ehaugw-RelicKeeper-1.1.2",
+    "archive_path": "plugins/RelicKeeper.dll"
+  },
+  {
+    "id": "runic-tag-runic-blade",
+    "package": "MEROFOS-CraftableRunicBlades-0.1.6",
+    "archive_path": "plugins/SideLoader/Items/-2525300-Runic_Blade/Runic Blade.xml"
+  },
+  {
+    "id": "runic-tag-runic-axe",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525200-Runic_Axe/Runic Axe.xml"
+  },
+  {
+    "id": "runic-tag-runic-morningstar",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525220-Runic_Morningstar/Runic Morningstar.xml"
+  },
+  {
+    "id": "runic-tag-runic-chakram",
+    "package": "MEROFOS-RunicArsenal-0.1.19",
+    "archive_path": "plugins/SideLoader/Items/-2525260-Runic_Chakram/Runic Chakram.xml"
+  },
+  {
+    "id": "runic-tag-runic-dagger",
+    "package": "MEROFOS-RunicDagger-0.1.12",
+    "archive_path": "plugins/SideLoader/Items/-2525110-Runic_Dagger/Runic Dagger.xml"
+  },
+  {
+    "id": "ice-conjure-reference",
+    "package": "Nexus_010-Sigil_Magic_Revamped-1.0.2",
+    "archive_path": "plugins/SideLoader/Items/8100150_Conjure/8100150_Conjure.xml"
+  },
+  {
+    "id": "martial-owner",
+    "package": "ehaugw-MartialArtist-3.1.2",
+    "archive_path": "plugins/MartialArtist.dll"
+  },
+  {
+    "id": "banker-collision",
+    "package": "Spencer4792-BankOfAurai-1.0.4",
+    "archive_path": "plugins/BankOfAurai/BankOfAurai.dll"
+  },
+  {
+    "id": "shared-recipes-join",
+    "package": "blueishdomdev-SharedRecipes-1.0.1",
+    "archive_path": "SharedRecipes.dll"
+  },
+  {
+    "id": "flame-anor-tag",
+    "package": "ehaugw-CrusadersEquipment-3.2.1",
+    "archive_path": "plugins/CrusadersEquipment.dll"
+  },
+  {
+    "id": "leo-idle-pose",
+    "package": "MagesofAurai-MagesofAruai-1.0.8",
+    "archive_path": "plugins/SideLoader/Characters/IntroLeo.xml"
+  },
+  {
+    "id": "dragonknight-cauterize-effects",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/SideLoader/Items/-1002_Cauterize Wounds/-1002_Cauterize Wounds.xml"
+  },
+  {
+    "id": "dragonknight-last-stand-blast",
+    "package": "SaintDE-DragonKnight-2.1.1",
+    "archive_path": "plugins/SideLoader/Items/-1006_Last Stand/-1006_Last Stand.xml"
+  },
+  {
+    "id": "avatar-aang-idle-pose",
+    "package": "Serious_Himself-Avatar_SKilltrees_DE-0.4.0",
+    "archive_path": "Plugins/SideLoader/Characters/AangBender.xml"
+  },
+  {
+    "id": "avatar-katara-idle-pose",
+    "package": "Serious_Himself-Avatar_SKilltrees_DE-0.4.0",
+    "archive_path": "Plugins/SideLoader/Characters/AssasinKatara.xml"
+  },
+  {
+    "id": "avatar-soka-idle-pose",
+    "package": "Serious_Himself-Avatar_SKilltrees_DE-0.4.0",
+    "archive_path": "Plugins/SideLoader/Characters/PaladinSoka.xml"
+  },
+  {
+    "id": "ralph-idle-pose",
+    "package": "MagesofAurai-MagesofAruai-1.0.8",
+    "archive_path": "plugins/SideLoader/Characters/Ralph.xml"
+  },
+  {
+    "id": "weapons-researcher-idle-pose",
+    "package": "Permittivity-NPC_Weapons-3.2.0",
+    "archive_path": "plugins/SideLoader/Characters/Weapon Researcher.xml"
+  },
+  {
+    "id": "steadfasty-idle-pose",
+    "package": "Steadfasty-Conventional_Magic_Skill_Tree-1.0.9",
+    "archive_path": "plugins/SideLoader/Characters/WizardTrainer.xml"
+  },
+  {
+    "id": "champions-visual-1903",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1903_Spectral Candle Robes/-1903_Spectral Candle Robes.xml"
+  },
+  {
+    "id": "champions-visual-1906",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1906_Spectral Oathbound Chestplate/-1906_Spectral Oathbound Chestplate.xml"
+  },
+  {
+    "id": "champions-visual-1907",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1907_Spectral Elatt's Visage/-1907_Spectral Elatt's Visage.xml"
+  },
+  {
+    "id": "champions-visual-1958",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1958_The Saints Window/-1958_The Saints Window.xml"
+  },
+  {
+    "id": "champions-visual-1959",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1959_The Written Purpose/-1959_The Written Purpose.xml"
+  },
+  {
+    "id": "champions-visual-1964",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1964_Elatt's Visage/-1964_Elatt's Visage.xml"
+  },
+  {
+    "id": "champions-visual-1966",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1966_Oathbound Sabatons/-1966_Oathbound Sabatons.xml"
+  },
+  {
+    "id": "champions-visual-1967",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1967_Oathbound Chestplate/-1967_Oathbound Chestplate.xml"
+  },
+  {
+    "id": "champions-visual-1968",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.0.5",
+    "archive_path": "plugins/SideLoader/Items/-1968_Candle Robes/-1968_Candle Robes.xml"
+  },
+  {
+    "id": "classfixes-obsolete-cleanup",
+    "package": "stormcancer-Classfixes_Part_1-4.0.2",
+    "archive_path": "plugins/SideLoader/Items/-35087_Reset Custom Passives/-35087_Reset Custom Passives.xml"
+  },
+  {
+    "id": "base-damage-preview",
+    "package": "ehaugw-MartialArtist-3.1.2",
+    "archive_path": "plugins/BaseDamageModifiers.dll"
+  },
+  {
+    "id": "champions-vigil-effect",
+    "package": "Exalted_Saint-Champions_of_Elatt-1.1.0",
+    "archive_path": "plugins/Outward_Champions_of_Elatt.dll"
+  },
+  {
+    "id": "mendicants-perfect-self",
+    "package": "Dsze-Mendicants-0.3.0",
+    "archive_path": "plugins/SideLoader/Items/Perfect Self/Perfect Self.xml"
+  },
+  {
+    "id": "mendicants-clarity-mana",
+    "package": "Dsze-Mendicants-0.3.0",
+    "archive_path": "plugins/SideLoader/StatusEffects/Speed Up/Speed Up.xml"
+  },
+  {
+    "id": "poison-arrow-recipe-drop",
+    "package": "Schnabeldoktor-DLC_Arrows_outside_of_Caldera-1.1.1",
+    "archive_path": "plugins/SideLoader/DropTables/Dropper.Recipe_Poison_arrow.xml"
+  },
+  {
+    "id": "massa-alba-status-selectors",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Items/-37015_Massa Alba/-37015_Massa Alba.xml",
+    "version_note": "Supported by exact XML fingerprints; package version not established."
+  },
+  {
+    "id": "warlock-aura-mana-cost",
+    "package": "Steadfasty-Warlock_Skill_Tree",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "warlock-aura-mana-description",
+    "package": "Steadfasty-Warlock_Skill_Tree",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "warlock-devour-soul-damage-tiers",
+    "package": "Steadfasty-Warlock_Skill_Tree",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "warlock-frayed-description",
+    "package": "Steadfasty-Warlock_Skill_Tree",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-lamp-spawn-identity",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/ItemSources/LampScenery.xml",
+    "version_note": "Supported by exact XML fingerprints; package version not established."
+  },
+  {
+    "id": "bound-normal-audio-activation",
+    "package": "IggyTheMad-TrainersOfAurai-6.0.2",
+    "archive_path": "plugins/SideLoader/StatusEffects/spells_BoundNormal/BoundNormal.xml"
+  },
+  {
+    "id": "alchemist-bomb-sigil-4600010",
+    "package": "Schnabeldoktor-Alchemist",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-bomb-sigil-4600020",
+    "package": "Schnabeldoktor-Alchemist",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-bomb-sigil-4600040",
+    "package": "Schnabeldoktor-Alchemist",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-bomb-sigil-4600050",
+    "package": "Schnabeldoktor-Alchemist",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-bomb-sigil-4600060",
+    "package": "Schnabeldoktor-Alchemist",
+    "version_note": "Optional file identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-idle-cierzo",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Visiting_Alchemist.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-idle-berg",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Wandering_Alchemist.xml",
+    "version_note": "Optional Alchemist 1.1.9: fixes idle casting and removes an obsolete unresolved training entry; quest clues retained."
+  },
+  {
+    "id": "alchemist-idle-monsoon",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Scholar_Alchemist.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-idle-levant",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Merchant_Alchemist.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints."
+  },
+  {
+    "id": "alchemist-idle-abrassar",
+    "package": "Schnabeldoktor-Alchemist",
+    "profile_path": "Schnabeldoktor-Alchemist/SideLoader/Characters/Alchemist_Trainer.xml",
+    "version_note": "Optional supported definition identified by exact XML fingerprints."
+  }
+]

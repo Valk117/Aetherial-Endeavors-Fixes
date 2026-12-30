@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -15,11 +13,6 @@ namespace AetherialEndeavorsFixes
         const string Owner = "Outwardz.AetherialEndeavorsFixes.NpcWeaponDropNames";
         static FieldInfo nameKey;
         static FieldInfo itemCache;
-        static string Hash(string path)
-        {
-            using (var input = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string managed, ManualLogSource logger)
         {
             var harmony = new Harmony(Owner);
@@ -28,7 +21,7 @@ namespace AetherialEndeavorsFixes
             {
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "JohBenjiNPCWeapons");
                 if (assembly == null) return;
-                string hash = Hash(assembly.Location);
+                string hash = RuntimeFiles.Identity(assembly);
                 if ((hash != "964c953253bf2e1e59f9d2008fcdd6c0ef4ba1dbbdf5bc534e579af2064b1550" &&
                      hash != "4190af76a11be867e8e9a1ffd184b936b87ed18fc134452ea33fc60cccac5193") ||
                     !DonorSceneFixes.SupportedGame(managed))

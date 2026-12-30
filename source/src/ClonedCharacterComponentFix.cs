@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -28,11 +27,9 @@ namespace AetherialEndeavorsFixes
             try
             {
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a =>
-                    a.GetName().Name == assemblyName && File.Exists(a.Location));
+                    a.GetName().Name == assemblyName && File.Exists(RuntimeFiles.SourcePath(a)));
                 if (assembly == null) return null;
-                string hash;
-                using (var stream = File.OpenRead(assembly.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(assembly);
                 if (hash != expectedHash) return null;
                 var component = assembly.GetType(componentName, true);
                 var postfix = AccessTools.DeclaredMethod(assembly.GetType(patchName, true), "Postfix", new[] { typeof(Character) });

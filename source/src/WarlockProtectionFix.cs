@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -12,11 +11,6 @@ namespace AetherialEndeavorsFixes
     {
         static ManualLogSource log;
         static Type skillType;
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             string xml = Path.Combine(plugins, "Steadfasty-Warlock_Skill_Tree/SideLoader/Items/Unholy Resilience/Unholy Resilience.xml");
@@ -24,10 +18,10 @@ namespace AetherialEndeavorsFixes
             var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.WarlockProtection");
             try
             {
-                if (!DonorSceneFixes.SupportedGame(managed) || Hash(xml) != "77e4474636f846579ffc25ecd9e6a5e41277fa56b0b29323240c2ddcfc99a1eb")
+                if (!DonorSceneFixes.SupportedGame(managed) || RuntimeFiles.Identity(xml) != "77e4474636f846579ffc25ecd9e6a5e41277fa56b0b29323240c2ddcfc99a1eb")
                     throw new InvalidOperationException("Unsupported Warlock definition or game.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
                     throw new InvalidOperationException("Unsupported SideLoader build.");
                 skillType = side.GetType("SideLoader.SL_Skill", true);
                 log = logger;

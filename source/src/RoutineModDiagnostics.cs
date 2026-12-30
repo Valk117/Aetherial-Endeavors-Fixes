@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -12,6 +11,8 @@ namespace AetherialEndeavorsFixes
 {
     internal static class RoutineModDiagnostics
     {
+        static bool introLeo, fireLeo;
+        static ManualLogSource info;
         const string IntroLeoWarning = "Setting up an SL_CharacterTrainer (com.intromage.Leo) but no SL_SkillTree has been created for it!";
         const string NoStaticEnemies = "JohBenjiNPCWeapons: Static Enemy Container not found";
 
@@ -31,8 +32,13 @@ namespace AetherialEndeavorsFixes
             var leo = Path.Combine(plugins, "MagesofAurai-MagesofAruai/SideLoader/Characters/IntroLeo.xml");
             var sideLoader = FindType("SideLoader", "SideLoader.SL",
                 "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052", "d56a937169c353096818b9a73c8c2aecce65eb2c4eb291dd79d4b717494c14ec");
-            if (sideLoader != null && Hash(leo) == "ed1780fe5ecd597d8ae943cfa9ef243079248b9195b7737980b15871767fba29")
-                TryPatch(harmony, logger, sideLoader, "LogWarning", new[] { typeof(string) }, "BeforeSideLoaderWarning", false);
+            introLeo = Hash(leo) == "ed1780fe5ecd597d8ae943cfa9ef243079248b9195b7737980b15871767fba29";
+            fireLeo = Hash(Path.Combine(plugins,"MagesofAurai-MagesofAruai/SideLoader/Characters/FireLeo.xml")) ==
+                "7f390aeb7ff1a4d2c512ab7b017545b740dd13fbcb3e93fb0d0fe9cd11089222";
+            info = logger;
+            if (sideLoader != null && (introLeo || fireLeo))
+                TryPatch(harmony, logger, sideLoader.Assembly.GetType("SideLoader.SL_CharacterTrainer"),
+                    "ApplyToCharacter", new[] { typeof(Character),typeof(bool) }, "TrainerRole", true);
         }
 
         static void TryPatch(Harmony harmony, ManualLogSource logger, Type type, string name, Type[] parameters, string hook, bool transpile)
@@ -49,7 +55,30 @@ namespace AetherialEndeavorsFixes
             catch (Exception error) { logger.LogWarning("Could not adjust diagnostics at " + type.Name + "." + name + ": " + error.Message); }
         }
 
-        static bool BeforeSideLoaderWarning(string __0) { return !string.Equals(__0, IntroLeoWarning, StringComparison.Ordinal); }
+        // Both known informants intentionally have directions instead of a skill tree.
+        // The existing ConnectTrainer repair leaves their training action disconnected.
+        static IEnumerable<CodeInstruction> TrainerRole(IEnumerable<CodeInstruction> source)
+        {
+            var warning=AccessTools.Method(typeof(SideLoader.SL),"LogWarning",new[]{typeof(string)});
+            var role=AccessTools.Method(typeof(RoutineModDiagnostics),"DescribeTrainer");
+            foreach(var c in source){
+                if(c.opcode==OpCodes.Call && Equals(c.operand,warning)){
+                    yield return new CodeInstruction(OpCodes.Ldarg_0);
+                    c.operand=role;
+                }
+                yield return c;
+            }
+        }
+        static void DescribeTrainer(string message,SideLoader.SL_CharacterTrainer trainer)
+        {
+            if(trainer.SkillTree==null && !String.IsNullOrEmpty(trainer.InitialDialogue) &&
+                ((introLeo && trainer.UID=="com.intromage.Leo" && message==IntroLeoWarning) ||
+                 (fireLeo && trainer.UID=="com.firehint.Leo" && message==IntroLeoWarning.Replace("com.intromage.Leo","com.firehint.Leo")))){
+                info.LogInfo("Mages of Aurai directions available from "+trainer.UID+" (dialogue only).");
+                return;
+            }
+            SideLoader.SL.LogWarning(message);
+        }
 
         static IEnumerable<CodeInstruction> ExtendedMessages(IEnumerable<CodeInstruction> source)
         {
@@ -78,18 +107,17 @@ namespace AetherialEndeavorsFixes
             return instructions;
         }
 
-        static Type FindType(string assemblyName, string fullName, params string[] hashes)
+        internal static Type FindType(string assemblyName, string fullName, params string[] hashes)
         {
             var matches = AppDomain.CurrentDomain.GetAssemblies().Where(a => !a.IsDynamic && a.GetName().Name == assemblyName).ToArray();
-            return matches.Length == 1 && hashes.Contains(Hash(matches[0].Location)) ? matches[0].GetType(fullName, false) : null;
+            return matches.Length == 1 && hashes.Contains(Hash(RuntimeFiles.SourcePath(matches[0]))) ? matches[0].GetType(fullName, false) : null;
         }
 
         static string Hash(string path)
         {
             try
             {
-                using (var file = File.OpenRead(path))
-                using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+                return RuntimeFiles.Identity(path);
             }
             catch (IOException) { return ""; }
             catch (UnauthorizedAccessException) { return ""; }

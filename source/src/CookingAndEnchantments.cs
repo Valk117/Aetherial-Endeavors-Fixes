@@ -1,11 +1,13 @@
-// Build-time signatures and IL templates. This DLL is embedded, never installed.
 using System;
 using System.Collections.Generic;
+using AetherialContracts;
+using SideLoader = AetherialContracts.SideLoader;
+
 namespace AetherialInjected
 {
-    public static class Chef015
+    internal static class Chef015
     {
-        public static bool Texture(Dictionary<string,UnityEngine.Texture2D> original, string name, out UnityEngine.Texture2D texture, SideLoader.SL_SkillTree tree)
+        public static bool Texture(Dictionary<string,AetherialContracts.UnityEngine.Texture2D> original, string name, out AetherialContracts.UnityEngine.Texture2D texture, SideLoader.SL_SkillTree tree)
         {
             if (original.TryGetValue(name, out texture)) return true;
             if (tree.UID != "CalderaChefSkilltree-blackrose" || name != "tex_men_treeLogoChef" || tree.SLPackName != "Blackrose-Blackrose_Cooking_Master") return false;
@@ -13,7 +15,7 @@ namespace AetherialInjected
             return pack!=null && pack.Texture2D!=null && pack.Texture2D.TryGetValue(name,out texture);
         }
     }
-    public static class Viewer015
+    internal static class Viewer015
     {
         public static string StatusName(AddStatusEffect effect)
         {
@@ -46,20 +48,3 @@ namespace AetherialInjected
         }
     }
 }
-namespace UnityEngine
-{
-    public class Object { public string name {get{return null;}} public static implicit operator bool(Object value){return value!=null;} }
-    public class Texture2D : Object {}
-}
-namespace SideLoader
-{
-    public class SL_SkillTree {public string UID,SLPackName;}
-    public class SLPack {public Dictionary<string,UnityEngine.Texture2D> Texture2D;}
-    public static class SL {public static SLPack GetSLPack(string name){return null;} public static void LogWarning(string message){} }
-}
-public class StatusEffect : UnityEngine.Object {public string StatusName {get{return null;}}}
-public class AddStatusEffect : UnityEngine.Object {public StatusEffect Status;}
-public class AddStatusEffectRandom : AddStatusEffect {public StatusEffect[] Statuses; public int ForceID;}
-public class Item : UnityEngine.Object {public int ItemID;}
-public class Equipment : Item {}
-public class Enchantment : UnityEngine.Object {}

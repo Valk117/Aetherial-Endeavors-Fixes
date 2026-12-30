@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -21,10 +19,10 @@ namespace AetherialEndeavorsFixes
             Harmony h = null;
             try
             {
-                if (Hash(Path.Combine(managed, "Assembly-CSharp.dll")) != ChampionsKnown.GameHash) return;
+                if (!DonorSceneFixes.SupportedGame(managed)) return;
                 var a = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(x => x.GetName().Name == "TrainersOfAurai");
                 if (a == null) return;
-                if (Hash(a.Location) != "aecfd8b2e133b35023a0960bf3226337e43d8562a73a05ac3769730c483670de")
+                if (RuntimeFiles.Identity(a) != "aecfd8b2e133b35023a0960bf3226337e43d8562a73a05ac3769730c483670de")
                     throw new InvalidOperationException("Unsupported Trainers of Aurai clone build.");
                 var type = a.GetType("Shinobi.ShinobiSkills", true);
                 nativeDamage = AccessTools.DeclaredMethod(typeof(Character), "ReceiveDamage", new[] { typeof(float), typeof(Vector3), typeof(bool) });
@@ -42,11 +40,6 @@ namespace AetherialEndeavorsFixes
                 if (h != null) h.UnpatchSelf();
                 log.LogWarning("Shinobi clone lifetime fix could not start; original clone handling retained. " + ex);
             }
-        }
-        static string Hash(string path)
-        {
-            using (var f = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
         }
         static IEnumerable<CodeInstruction> Ranged(IEnumerable<CodeInstruction> code) { return Replace(code, 2); }
         static IEnumerable<CodeInstruction> Melee(IEnumerable<CodeInstruction> code) { return Replace(code, 1); }

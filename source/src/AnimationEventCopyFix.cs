@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -21,11 +20,6 @@ namespace AetherialEndeavorsFixes
         static ManualLogSource log;
         static bool warned;
 
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         static IEnumerable<string> PackDirectories(string root)
         {
             if (!Directory.Exists(root) || (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0) yield break;
@@ -43,7 +37,7 @@ namespace AetherialEndeavorsFixes
             foreach (var entry in AnimationEventKnown.Files)
             {
                 var file = Path.Combine(directory, entry.Key.Replace('/', Path.DirectorySeparatorChar));
-                if (!File.Exists(file) || (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0 || Hash(file) != entry.Value) return false;
+                if (!File.Exists(file) || (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0 || RuntimeFiles.Identity(file) != entry.Value) return false;
                 var parent = Path.GetDirectoryName(file);
                 while (parent.Length >= directory.Length)
                 {
@@ -66,7 +60,7 @@ namespace AetherialEndeavorsFixes
                 if (packs.Length != 1 || !SupportedFiles(packs[0]) || !DonorSceneFixes.SupportedGame(managed))
                     throw new InvalidOperationException("Classfixes gun definitions, animation assets or game differ from the verified build.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
                     throw new InvalidOperationException("Unsupported SideLoader build.");
                 var type = side.GetType("SideLoader.CustomAnimations", true);
                 var getClip = AccessTools.Method(type, "GetClipFromSLPack", new[] { typeof(string), typeof(string), typeof(string) });

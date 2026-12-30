@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -19,12 +17,8 @@ namespace AetherialEndeavorsFixes
             harmony.UnpatchSelf();
             try
             {
-                string file = Path.Combine(managed, "Assembly-CSharp.dll");
-                using (var stream = File.OpenRead(file))
-                using (var sha = SHA256.Create())
-                    if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() !=
-                        "01acb2e4bf1026868f021233bbd923f50a4d971e24582412879cca955f7adfa7")
-                        throw new InvalidOperationException("Unsupported game assembly.");
+                if (!DonorSceneFixes.SupportedGame(managed))
+                    throw new InvalidOperationException("Unsupported game assembly.");
                 harmony.Patch(AccessTools.Method(typeof(CharacterStats), "GetMitigatedImpact", new[] { typeof(Tag[]), typeof(float), typeof(bool) }),
                     transpiler: new HarmonyMethod(typeof(ImpactResistanceCap), "Transpile"));
                 log.LogInfo("Impact resistance calculation guarded against values above 100; stored resistance is preserved.");

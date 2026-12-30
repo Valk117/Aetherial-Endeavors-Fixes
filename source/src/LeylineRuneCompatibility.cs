@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Serialization;
 using BepInEx.Logging;
@@ -22,11 +21,6 @@ namespace AetherialEndeavorsFixes
         static object append;
         static string donorXml;
         static ManualLogSource log;
-        static string Hash(string path)
-        {
-            using (var s = File.OpenRead(path)) using (var h = SHA256.Create())
-                return BitConverter.ToString(h.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             string donor = Path.Combine(plugins, SupportOwner + "/SideLoader/Items/8100240_Rune_ Fal/8100240_Rune_ Fal.xml");
@@ -36,11 +30,11 @@ namespace AetherialEndeavorsFixes
             try
             {
                 if (!DonorSceneFixes.SupportedGame(managed) ||
-                    Hash(donor) != "332850a2d4d82f2c9140760d1264b9505c0c6743f9236e6e38a03917b3441394" ||
-                    Hash(other) != "7257735f09a27a707cd0c79e8fc437dd4687d9773719ad48674ebf012612f3f8")
+                    RuntimeFiles.Identity(donor) != "332850a2d4d82f2c9140760d1264b9505c0c6743f9236e6e38a03917b3441394" ||
+                    RuntimeFiles.Identity(other) != "7257735f09a27a707cd0c79e8fc437dd4687d9773719ad48674ebf012612f3f8")
                     throw new InvalidOperationException("Unsupported Supportive Rune Sage or Classfixes Fal definition.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
                     throw new InvalidOperationException("Unsupported SideLoader build.");
                 skillType = side.GetType("SideLoader.SL_AttackSkill", true);
                 var item = side.GetType("SideLoader.SL_Item", true);
@@ -57,7 +51,7 @@ namespace AetherialEndeavorsFixes
                     throw new InvalidOperationException("Rune loader API differs from the verified build.");
                 append = Enum.Parse(behavior, "NONE");
                 if (Convert.ToInt32(append) != 0) throw new InvalidOperationException("Unexpected append behavior.");
-                donorXml = File.ReadAllText(donor); log = logger;
+                donorXml = RuntimeFiles.ReadXml(donor); log = logger;
                 // Do not initialize SideLoader's custom-type serializer during Awake.
                 // Its type inventory must include plugins loaded later in startup.
                 harmony.Patch(late, postfix: new HarmonyMethod(typeof(LeylineRuneCompatibility), "AfterTemplate"));

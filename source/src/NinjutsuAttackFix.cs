@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -23,7 +22,6 @@ namespace AetherialEndeavorsFixes
         static object Copy(object value) { return typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(value, null); }
         static Array ArrayOf(Type element, params object[] values) { var a = Array.CreateInstance(element, values.Length); for (int i = 0; i < values.Length; i++) a.SetValue(values[i], i); return a; }
         static object[] Values(object value, string name) { return ((IEnumerable)Get(value, name)).Cast<object>().ToArray(); }
-        static string Hash(string path) { using (var f = File.OpenRead(path)) using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant(); }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             var h = new Harmony(Owner); h.UnpatchSelf(); log = logger;
@@ -31,11 +29,11 @@ namespace AetherialEndeavorsFixes
             {
                 string xml = Path.Combine(plugins, "IggyTheMad-TrainersOfAurai/SideLoader/Items/-2141_Ninjutsu/Ninjutsu.xml");
                 if (!File.Exists(xml)) return;
-                if (!DonorSceneFixes.SupportedGame(managed) || Hash(xml) != "0bb36fdfff69753c95f3f0f92ebb50090b9fbf88544ec3d4add99c068e5334f1") throw new InvalidOperationException("Unsupported Ninjutsu definition or game.");
+                if (!DonorSceneFixes.SupportedGame(managed) || RuntimeFiles.Identity(xml) != "0bb36fdfff69753c95f3f0f92ebb50090b9fbf88544ec3d4add99c068e5334f1") throw new InvalidOperationException("Unsupported Ninjutsu definition or game.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
                 var toa = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "TrainersOfAurai");
-                if (toa == null || Hash(toa.Location) != "aecfd8b2e133b35023a0960bf3226337e43d8562a73a05ac3769730c483670de") throw new InvalidOperationException("Unsupported Trainers of Aurai build.");
+                if (toa == null || RuntimeFiles.Identity(toa) != "aecfd8b2e133b35023a0960bf3226337e43d8562a73a05ac3769730c483670de") throw new InvalidOperationException("Unsupported Trainers of Aurai build.");
                 templateType = side.GetType("SideLoader.SL_LevelAttackSkill", true);
                 transformType = side.GetType("SideLoader.SL_EffectTransform", true);
                 blastType = side.GetType("SideLoader.SL_ShootBlast", true);

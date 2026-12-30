@@ -15,11 +15,51 @@ namespace AetherialEndeavorsFixes
    }
    catch(Exception ex){log.LogWarning("Scene lifetime guard validation failed; other runtime fixes will still start. "+ex.GetType().Name+": "+ex.Message);}
   }
+  // All runtime fixes target the same game assembly. Validate its contents once
+  // at startup and revalidate if the installation or file metadata changes.
+  static readonly object GameCheck = new object();
+  static string gamePath;
+  static long gameLength, gameWriteTime;
+  static bool supported, warnedRead;
   internal static bool SupportedGame(string managed)
   {
-   string path=Path.Combine(managed,"Assembly-CSharp.dll");
-   if(!File.Exists(path))return false;
-   using(var stream=File.OpenRead(path))using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant()==ChampionsKnown.GameHash;
+   lock (GameCheck)
+   {
+    try
+    {
+     if (string.IsNullOrEmpty(managed)) return false;
+     var file = new FileInfo(Path.Combine(managed, "Assembly-CSharp.dll"));
+     if (!file.Exists) { gamePath = null; return false; }
+     long length = file.Length, written = file.LastWriteTimeUtc.Ticks;
+     if (gamePath == file.FullName && gameLength == length && gameWriteTime == written)
+      return supported;
+     gamePath = null;
+     using (var stream = file.OpenRead())
+     using (var sha = SHA256.Create())
+     {
+      var hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+      file.Refresh();
+      if (!file.Exists || file.Length != length || file.LastWriteTimeUtc.Ticks != written) return false;
+      supported = hash == ChampionsKnown.GameHash;
+      gameLength = length;
+      gameWriteTime = written;
+      gamePath = file.FullName;
+      return supported;
+     }
+    }
+    catch (Exception error)
+    {
+     // An unavailable game file must not abort subsequent independent fixes.
+     // Leave the cache empty so a later check can recover from a transient lock.
+     gamePath = null;
+     if (Log != null && !warnedRead)
+     {
+      warnedRead = true;
+      Log.LogWarning("Could not verify Assembly-CSharp.dll. Skipping fixes that require this check. " + error.Message);
+     }
+     return false;
+    }
+   }
   }
   static bool MatchesChampion(string hash){return hash==ChampionsKnown.Hash105||hash==ChampionsKnown.Hash110||hash==ChampionsKnown.Hash110Fixed;}
   static bool FindSupported(string directory)
@@ -27,9 +67,8 @@ namespace AetherialEndeavorsFixes
    foreach(var file in Directory.GetFiles(directory,"Outward_Champions_of_Elatt.dll"))
    {
     if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
-    using(var stream=File.OpenRead(file))using(var sha=SHA256.Create())
     {
-     string hash=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
+     string hash=RuntimeFiles.Identity(file);
      if(MatchesChampion(hash))return true;
      if(Log!=null)Log.LogWarning("Champions DLL not recognized by scene lifetime guards; SHA256="+hash+". No version check was bypassed.");
     }

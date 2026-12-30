@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -18,11 +17,6 @@ namespace AetherialEndeavorsFixes
             "Poisoned +", "Food Poisoned", "Food Poisoned +", "Hallowed Marsh Poison Lvl1",
             "Hallowed Marsh Poison Lvl2", "SulphurPoison", "Plague"
         };
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             string root = Path.Combine(plugins, "Serious_Himself-Avatar_SKilltrees_DE/SideLoader/Items");
@@ -32,7 +26,7 @@ namespace AetherialEndeavorsFixes
             {
                 if (!DonorSceneFixes.SupportedGame(managed)) throw new InvalidOperationException("Unsupported game.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
                     throw new InvalidOperationException("Unsupported SideLoader build.");
                 supported.Clear();
                 Check(root, "-84009_AncientCall_DE", "b9a491649e7627437cffb340b482518c2d2fbd0c83bf3e0fabeabd50a490c4cc", -84009);
@@ -84,7 +78,7 @@ namespace AetherialEndeavorsFixes
         static void Check(string root, string name, string expected, int id)
         {
             string file = Path.Combine(root, name + "/" + name + ".xml");
-            if (File.Exists(file) && Hash(file) == expected) supported.Add(id);
+            if (File.Exists(file) && RuntimeFiles.Identity(file) == expected) supported.Add(id);
         }
         static object Get(object instance, string name) { return instance.GetType().GetField(name).GetValue(instance); }
         static object[] Values(object instance, string name)

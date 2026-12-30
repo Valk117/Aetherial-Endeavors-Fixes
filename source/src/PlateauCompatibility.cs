@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Xml;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -26,9 +25,7 @@ namespace AetherialEndeavorsFixes
             InstallPart("LanternPreview", h => {
                 var mod = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "ModifAmorphic.Outward.Transmorphic");
                 if (mod == null) return false;
-                using (var stream = File.OpenRead(mod.Location))
-                using (var sha = SHA256.Create())
-                    if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() !=
+                if (RuntimeFiles.Identity(mod) !=
                         "9e90798c31b31e8481d56d6eaaa8f0f148c09e76522796442520df3164be55ef")
                         throw new InvalidOperationException("Unknown Transmorphic build.");
                 h.Patch(AccessTools.Method(typeof(ChangeLanternColor), "ApplyVisualEffect", new[] { typeof(Equipment) }),
@@ -46,9 +43,7 @@ namespace AetherialEndeavorsFixes
             InstallPart("MonsoonSword", h => {
                 BepInEx.PluginInfo mod;
                 if (!BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue("com.ehaugw.crusaderclass", out mod)) return false;
-                using (var stream = File.OpenRead(mod.Location))
-                using (var sha = SHA256.Create())
-                    if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() !=
+                if (RuntimeFiles.Identity(mod) !=
                         "dc4f1dedbc77f5dbb6a72c855e5af5510e2c68516d2d58c1cebaece9c20243cb")
                         throw new InvalidOperationException("Unknown Crusader build.");
                 h.Patch(AccessTools.Method(typeof(EnvironmentSave), "ApplyData", new[] { typeof(double) }),

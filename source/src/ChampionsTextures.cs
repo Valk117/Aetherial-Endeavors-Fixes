@@ -1,6 +1,8 @@
 using System;using System.IO;using System.Collections.Generic;using System.Security.Cryptography;
+using SideLoader = AetherialContracts.SideLoader;
+
 namespace AetherialInjected {
- public static class Loader019 {
+ internal static class Loader019 {
   public static string[] TextureFiles(SideLoader.SLPack pack,string folder,string extension) {
    var files=Loader016.TextureFiles(pack,folder,extension);
    if(pack.Name!="Champions of Elatt")return files;
@@ -22,6 +24,4 @@ namespace AetherialInjected {
    name=="_sGenTex.png" && folder=="mat_cha_kintsugiarmorvariante" && hash=="de9a464c4cbc6bc7f519a8a6ae1e70fd5029e5e6bbc6a9a4f01eb51745d5081e" && properties=="0e08bc1fb1d4c19c28449c955de9b7424777437a01c98702a6b3b90c1a6611c4" ||
    name=="asdasd_MainTex.png" && folder=="mat_cha_calixaarmora" && hash=="5ba6b494f60cef536b544b6b4d3b4a85f9fc1386a8410fd30e15c27dcb4aa3e4" && properties=="2a61cdcbe4997625636581d87311f3cfc18631c3069650d7d5adca1b4cdd21a0";}
  }
- public static class Loader016 {public static string[] TextureFiles(SideLoader.SLPack pack,string folder,string extension){return null;}}
 }
-namespace SideLoader {public class SLPack {public string Name{get{return null;}}}}

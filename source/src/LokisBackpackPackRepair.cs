@@ -16,7 +16,7 @@ namespace ValCoopCompatibility
         const string MerchantBalanceFile = "-86004_ Merchant's Balance.xml";
         const int ExpectedFiles = 63;
 
-        internal static void Run(string plugins, string state, ManualLogSource log)
+        internal static void Run(string plugins, ManualLogSource log)
         {
             string package = Path.Combine(plugins, Package);
             if (!Directory.Exists(package) || RepairEngine.HasLinkInPath(package)) return;
@@ -29,7 +29,7 @@ namespace ValCoopCompatibility
             if (!Directory.Exists(installed) && !File.Exists(installed))
                 RestoreFolders(package, installed, log);
 
-            RepairMerchantsBalance(installed, state, log);
+            RepairMerchantsBalance(installed, log);
         }
 
         static void RestoreFolders(string package, string installed, ManualLogSource log)
@@ -57,31 +57,16 @@ namespace ValCoopCompatibility
                 return;
             }
 
-            string stage = Path.Combine(package, ".ae-loki-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".disabled");
-            Directory.CreateDirectory(stage);
-            try
-            {
-                foreach (var file in contents)
-                {
-                    string destination = Path.Combine(stage, file.Key.Replace('/', Path.DirectorySeparatorChar));
-                    Directory.CreateDirectory(Path.GetDirectoryName(destination));
-                    File.WriteAllBytes(destination, file.Value);
-                }
-                Directory.Move(stage, installed);
-                log.LogInfo("Restored the original SideLoader folders for Loki's Backpack Enchantments 1.0.4.");
-            }
-            finally
-            {
-                if (Directory.Exists(stage)) Directory.Delete(stage, true);
-            }
+            SideLoaderContent.Mount(installed, contents);
+            log.LogInfo("Using verified Loki's Backpack Enchantments 1.0.4 SideLoader folders in memory.");
         }
 
-        static void RepairMerchantsBalance(string installed, string state, ManualLogSource log)
+        static void RepairMerchantsBalance(string installed, ManualLogSource log)
         {
             string file = Path.Combine(Path.Combine(installed, "Enchantments"), MerchantBalanceFile);
-            if (!IsRegularFile(file) || RepairEngine.HasLinkInPath(Path.GetDirectoryName(file))) return;
-            byte[] original = File.ReadAllBytes(file);
-            if (RepairEngine.Hash(original) != MerchantBalanceHash) return;
+            byte[] original = SideLoaderContent.Original(file);
+            if (original == null || RepairEngine.Hash(original) != MerchantBalanceHash) return;
+            const string outputHash = "ef0ab26ae6df2ac74e2b696f5271503cb4ab5b5f48dec5106252058085f38c44";
 
             var xml = new System.Xml.XmlDocument { XmlResolver = null };
             using (var stream = new MemoryStream(original))
@@ -105,18 +90,7 @@ namespace ValCoopCompatibility
                 repaired = output.ToArray();
             }
 
-            string backupFolder = Path.Combine(state, Package + "-1.0.4");
-            if (RepairEngine.HasLinkInPath(backupFolder))
-                throw new IOException("Loki backup path contains a link.");
-            Directory.CreateDirectory(backupFolder);
-            string backup = Path.Combine(backupFolder, MerchantBalanceFile);
-            if (!File.Exists(backup)) RepairEngine.WriteAtomic(backup, original);
-            else if (!IsRegularFile(backup) || RepairEngine.Hash(File.ReadAllBytes(backup)) != MerchantBalanceHash)
-                throw new IOException("Loki backup failed its hash check.");
-            if (!IsRegularFile(file) || RepairEngine.Hash(File.ReadAllBytes(file)) != MerchantBalanceHash)
-                throw new IOException("Merchant's Balance changed during repair.");
-            RepairEngine.WriteAtomic(file, repaired);
-            log.LogInfo("Repaired the movement penalty modifier for Loki's Merchant's Balance.");
+            SideLoaderContent.AddSpecial(file, repaired, outputHash, log);
         }
 
         static bool IsRegularFile(string file)

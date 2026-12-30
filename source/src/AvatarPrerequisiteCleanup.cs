@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -12,11 +11,6 @@ namespace AetherialEndeavorsFixes
     internal static class AvatarPrerequisiteCleanup
     {
         static ManualLogSource log;
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             string file = Path.Combine(plugins, "Serious_Himself-Avatar_SKilltrees_DE/SideLoader/Characters/AangBender.xml");
@@ -24,11 +18,11 @@ namespace AetherialEndeavorsFixes
             var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.AvatarPrerequisite");
             try
             {
-                string trainerHash = Hash(file);
+                string trainerHash = RuntimeFiles.Identity(file);
                 if (!DonorSceneFixes.SupportedGame(managed) || (trainerHash != "4bd07ee664aa44ac276dd09968ef38dcede0b30cf0a395df3aa2620027b87e7d"
                     && trainerHash != "3459b89827c6a7e5738eb65e26163b25965617104fefacdafd4fc5ac96c8c8aa")) throw new InvalidOperationException("Unsupported Avatar trainer definition or game.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
                 log = logger;
                 harmony.Patch(AccessTools.Method(side.GetType("SideLoader.SL_SkillTree", true), "ApplyRows", new[] { typeof(int) }), prefix: new HarmonyMethod(typeof(AvatarPrerequisiteCleanup), "BeforeRows"));
                 logger.LogInfo("Avatar dangling trainer prerequisite cleanup ready.");

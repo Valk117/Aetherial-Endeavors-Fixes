@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -18,6 +16,7 @@ namespace AetherialEndeavorsFixes
 
         internal static void Install(string managed, ManualLogSource log)
         {
+            if (!BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Elatt.Champions")) return;
             const string typeName = "Champions_of_Elatt.NPCs.AudioPoolRepair";
             var type = AccessTools.TypeByName(typeName);
             if (type == null) return;
@@ -25,10 +24,8 @@ namespace AetherialEndeavorsFixes
             try
             {
                 if (!DonorSceneFixes.SupportedGame(managed)) return;
-                using (var stream = File.OpenRead(type.Assembly.Location))
-                using (var sha = SHA256.Create())
                 {
-                    string hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                    string hash = RuntimeFiles.Identity(type.Assembly);
                     if (hash != ChampionsKnown.Hash110 && hash != ChampionsKnown.Hash110Fixed) return;
                 }
                 var signature = new[] { typeof(GlobalAudioManager), typeof(GlobalAudioManager.Sounds) };

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Serialization;
 using BepInEx.Logging;
@@ -24,11 +23,6 @@ namespace AetherialEndeavorsFixes
         static ManualLogSource log;
         static readonly HashSet<string> reported = new HashSet<string>();
 
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         static IEnumerable<string> Definitions(string directory)
         {
             if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) yield break;
@@ -47,22 +41,22 @@ namespace AetherialEndeavorsFixes
             {
                 var barrier = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "RunicBarrier");
                 if (barrier == null) { logger.LogInfo("Runic Barrier compatibility inactive: Runic Barrier is not installed."); return; }
-                string pluginHash = Hash(barrier.Location);
+                string pluginHash = RuntimeFiles.Identity(barrier);
                 if (!RunicBarrierKnown.SupportedPlugin(pluginHash) || !DonorSceneFixes.SupportedGame(managed))
                     throw new InvalidOperationException("Unsupported Runic Barrier or game build.");
                 var definitionHashes = RunicBarrierKnown.DefinitionHashesFor(pluginHash);
                 var inputs = new string[definitionHashes.Length];
                 foreach (var file in Definitions(plugins))
                 {
-                    int index = Array.IndexOf(definitionHashes, Hash(file));
+                    int index = Array.IndexOf(definitionHashes, RuntimeFiles.Identity(file));
                     if (index < 0) continue;
                     if (inputs[index] != null) throw new InvalidOperationException("Duplicate supported Shim definition.");
-                    inputs[index] = File.ReadAllText(file);
+                    inputs[index] = RuntimeFiles.ReadXml(file);
                 }
                 if (inputs.Any(x => x == null))
                     throw new InvalidOperationException("The supported Runic Barrier, Classfixes Part 2 and Supportive Rune Sage definitions are not all present.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != MendicantsKnown.SideLoaderHash)
+                if (side == null || RuntimeFiles.Identity(side) != MendicantsKnown.SideLoaderHash)
                     throw new InvalidOperationException("Unsupported SideLoader build.");
                 skillType = side.GetType("SideLoader.SL_AttackSkill", true);
                 var itemType = side.GetType("SideLoader.SL_Item", true);

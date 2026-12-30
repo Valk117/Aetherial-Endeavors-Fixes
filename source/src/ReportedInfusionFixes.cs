@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -11,11 +10,6 @@ namespace AetherialEndeavorsFixes
     internal static class ReportedInfusionFixes
     {
         static bool shield, divine, crusader;
-        static string Hash(string path)
-        {
-            using (var input = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
-        }
         static IEnumerable<string> Find(string directory, string name)
         {
             string[] files, children;
@@ -38,7 +32,7 @@ namespace AetherialEndeavorsFixes
         {
             var files = Find(plugins, name).ToArray();
             if (files.Length == 0) return false;
-            if (files.Length == 1 && Hash(files[0]) == hash) return true;
+            if (files.Length == 1 && RuntimeFiles.Identity(files[0]) == hash) return true;
             log.LogWarning("Infusion compatibility skipped for unrecognized or duplicate " + name + ".");
             return false;
         }
@@ -53,7 +47,7 @@ namespace AetherialEndeavorsFixes
                 crusader = Verified(plugins, "Crusader.dll", "dc4f1dedbc77f5dbb6a72c855e5af5510e2c68516d2d58c1cebaece9c20243cb", log);
                 if (!shield && !divine && !crusader) return;
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                var hash = side == null ? "" : Hash(side.Location);
+                var hash = side == null ? "" : RuntimeFiles.Identity(side);
                 if (hash != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052" && hash != "d56a937169c353096818b9a73c8c2aecce65eb2c4eb291dd79d4b717494c14ec")
                     throw new InvalidOperationException("Unsupported SideLoader build.");
                 harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.ReportedInfusions");

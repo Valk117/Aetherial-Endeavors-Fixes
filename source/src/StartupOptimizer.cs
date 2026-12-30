@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Xml.Serialization;
 using BepInEx;
 using BepInEx.Configuration;
@@ -31,8 +29,7 @@ namespace AetherialEndeavorsFixes {
    try {
     var assembly=AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a=>a.GetName().Name=="SideLoader");
     if(assembly==null)return; // SideLoader is optional for the fixes package.
-    string hash;
-    using(var stream=File.OpenRead(assembly.Location))using(var sha=SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
+    string hash = RuntimeFiles.Identity(assembly);
     if(hash!="5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052"&&hash!="d56a937169c353096818b9a73c8c2aecce65eb2c4eb291dd79d4b717494c14ec") {
      Logger.LogWarning("Startup optimization inactive: unrecognized SideLoader build. Original loading is retained.");return;
     }

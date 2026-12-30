@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -17,9 +15,8 @@ namespace AetherialEndeavorsFixes
             var harmony = new Harmony(Owner); harmony.UnpatchSelf();
             try
             {
-                using (var stream = File.OpenRead(Path.Combine(managed, "Assembly-CSharp.dll"))) using (var sha = SHA256.Create())
-                    if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() != "01acb2e4bf1026868f021233bbd923f50a4d971e24582412879cca955f7adfa7")
-                        throw new InvalidOperationException("Unsupported game assembly.");
+                if (!DonorSceneFixes.SupportedGame(managed))
+                    throw new InvalidOperationException("Unsupported game assembly.");
                 harmony.Patch(AccessTools.Method(typeof(StatusEffect), "Activate", new[] { typeof(Character), typeof(bool) }),
                     transpiler: new HarmonyMethod(typeof(StatusActivationVisualFix), "Transpile"));
                 logger.LogInfo("Status activation visual guard ready: self-removed statuses no longer initialize visuals after their effects finish.");

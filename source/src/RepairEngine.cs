@@ -25,7 +25,9 @@ namespace ValCoopCompatibility
 
     public static class RepairEngine
     {
-        public const string StateFolder = "ValCoopCompatibility";
+        // Staged XML only. SessionLoader exposes these identities only after loading
+        // the verified SideLoader assembly that reads the corresponding bytes.
+        internal static readonly Dictionary<string, string> FileHashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public static string Hash(byte[] data)
         {
             using (var sha = SHA256.Create())
@@ -80,33 +82,20 @@ namespace ValCoopCompatibility
             }
         }
 
-        internal static void WriteAtomic(string target, byte[] bytes)
+        internal static bool Regular(string file)
         {
-            // Keep the temporary filename short: r2modman already nests some XML
-            // paths near the legacy Windows path-length limit.
-            string temporary = Path.Combine(Path.GetDirectoryName(target), ".vcp-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".tmp");
-            try
-            {
-                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                { stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
-                if (File.Exists(target)) File.Replace(temporary, target, null);
-                else File.Move(temporary, target);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            return !HasLinkInPath(Path.GetDirectoryName(file)) && File.Exists(file)
+                && (File.GetAttributes(file) & FileAttributes.ReparsePoint) == 0;
         }
 
-        public static RepairResult Run(string pluginsDirectory, string stateDirectory, bool dryRun, Action<string> log)
+        public static RepairResult Run(string pluginsDirectory, Action<string> log)
         {
             var result = new RepairResult();
             string root = Path.GetFullPath(pluginsDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            string state = Path.GetFullPath(stateDirectory);
+            
             if (!Directory.Exists(root)) throw new DirectoryNotFoundException(root);
-            if (HasLinkInPath(root) || HasLinkInPath(state)) throw new IOException("Linked profile/state directories are not supported by this repair package.");
+            if (HasLinkInPath(root)) throw new IOException("Linked plugin directories are unsupported.");
             string rootPrefix = root + Path.DirectorySeparatorChar;
-            string journalPath = Path.Combine(state, "repairs.tsv");
-            if (File.Exists(journalPath) && (File.GetAttributes(journalPath) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Linked repair journal is not supported.");
-            var journal = File.Exists(journalPath) ? File.ReadAllLines(journalPath).ToList() : new List<string>();
             var rules = KnownRepairs.Create();
             var fileNames = new HashSet<string>(rules.Select(r => r.FileName), StringComparer.OrdinalIgnoreCase);
             var files = SafeFiles(root).Where(f => fileNames.Contains(Path.GetFileName(f))).ToArray();
@@ -138,7 +127,14 @@ namespace ValCoopCompatibility
                             !relative.StartsWith(rule.PackageDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
                         foundTarget = true;
                         if (alreadyRepaired)
-                        { result.AlreadyFixed++; log("ALREADY FIXED " + rule.Id + " | " + relative); continue; }
+                        {
+                            // A prior manual installation may have already repaired the DLL.
+                            if (rule.Id == "sideloader-content")
+                                SessionLoader.Register(fullPath, currentHash, currentHash, SideLoaderContent.Connect(original), true);
+                            result.AlreadyFixed++;
+                            log("ALREADY FIXED " + rule.Id + " | " + relative);
+                            continue;
+                        }
                         if (knownFixed)
                         { result.AlreadyFixed++; log("NO REPAIR NEEDED " + rule.Id + " | " + relative + " | verified alternative definition"); continue; }
                         if (!knownOriginal)
@@ -146,42 +142,20 @@ namespace ValCoopCompatibility
                         byte[] repaired = rule.Transform(original);
                         string repairedHash = Hash(repaired);
                         if (repairedHash != expectedHash) throw new InvalidOperationException("Repair output hash did not match the tested build.");
-                        if (dryRun) { log("WOULD REPAIR " + rule.Id + " | " + relative); continue; }
-                        Directory.CreateDirectory(state);
-                        string backup = Path.Combine(state, currentHash + ".original");
-                        if (File.Exists(backup))
+                        if (fullPath.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
                         {
-                            if ((File.GetAttributes(backup) & FileAttributes.ReparsePoint) != 0 || Hash(File.ReadAllBytes(backup)) != currentHash)
-                                throw new IOException("Backup is linked or failed its hash check.");
+                            bool connectsXml = rule.Id == "sideloader-content";
+                            if (connectsXml) repaired = SideLoaderContent.Connect(repaired);
+                            SessionLoader.Register(fullPath, currentHash, repairedHash, repaired, connectsXml);
                         }
-                        else WriteAtomic(backup, original);
-                        string encodedPath = Convert.ToBase64String(Encoding.UTF8.GetBytes(relative));
-                        string restoreHash = currentHash;
-                        // Extend an existing repair record during an upgrade so
-                        // Restore-Originals still returns the pre-0.1.0 file.
-                        for (int j=0;j<journal.Count;j++)
+                        else if (fullPath.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
                         {
-                            var old=journal[j].Split('\t');
-                            if(old.Length!=4 || old[3]!=encodedPath || (old[2]!=currentHash && old[2]!=repairedHash))continue;
-                            string firstBackup=Path.Combine(state,old[1]+".original");
-                            if(old[1].Length==64 && old[1].All(c=>"0123456789abcdef".Contains(c)) && File.Exists(firstBackup) &&
-                                (File.GetAttributes(firstBackup)&FileAttributes.ReparsePoint)==0 && Hash(File.ReadAllBytes(firstBackup))==old[1])
-                            {
-                                if(restoreHash==currentHash || old[1]==rule.OriginalHash)restoreHash=old[1];
-                                journal.RemoveAt(j--);
-                            }
+                            SideLoaderContent.Add(fullPath, repaired);
+                            FileHashes[fullPath] = repairedHash;
                         }
-                        string record = rule.Id + "\t" + restoreHash + "\t" + repairedHash + "\t" + encodedPath;
-                        if (!journal.Contains(record))
-                        {
-                            journal.Add(record);
-                            WriteAtomic(journalPath, new UTF8Encoding(false).GetBytes(string.Join("\n", journal.ToArray()) + "\n"));
-                        }
-                        // Refuse an edit if another process changed the target while we prepared it.
-                        if (Hash(File.ReadAllBytes(fullPath)) != currentHash) throw new IOException("Target changed during repair.");
-                        WriteAtomic(fullPath, repaired);
+                        else throw new InvalidOperationException("Unexpected repair file type.");
                         result.Applied++;
-                        log("REPAIRED " + rule.Id + " | " + relative);
+                        log("IN MEMORY " + rule.Id + " | " + relative);
                     }
                     catch (Exception error)
                     { foundTarget = true; result.Failed++; log("FAILED " + rule.Id + " | " + error.GetType().Name + ": " + error.Message); }

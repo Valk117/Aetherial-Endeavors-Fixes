@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -23,9 +21,7 @@ namespace AetherialEndeavorsFixes
                 if (!DonorSceneFixes.SupportedGame(managed)) return;
                 var a = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(x => x.GetName().Name == "SideLoader_ExtendedEffects");
                 if (a == null) return;
-                string hash;
-                using (var f = File.OpenRead(a.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(a);
                 if (hash != "0f72d4dc45abac91f3d3a4b865c1e359a382d556341ccf91bd6c65bcf2d264a4")
                     throw new InvalidOperationException("Unsupported extended hit-effects build.");
                 var parent = a.GetType("SideLoader_ExtendedEffects.Containers.ParentEffect", true);

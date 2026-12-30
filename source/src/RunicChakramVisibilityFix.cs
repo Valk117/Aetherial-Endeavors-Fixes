@@ -1,7 +1,5 @@
 using System;
-using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -22,10 +20,7 @@ namespace AetherialEndeavorsFixes
                 if (!DonorSceneFixes.SupportedGame(managed)) return;
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "RunicArsenal");
                 if (assembly == null) return;
-                string hash;
-                using (var stream = File.OpenRead(assembly.Location))
-                using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(assembly);
                 if (hash != SupportedRunicArsenal)
                 {
                     log.LogWarning("Runic chakram visibility compatibility inactive: unsupported Runic Arsenal file.");

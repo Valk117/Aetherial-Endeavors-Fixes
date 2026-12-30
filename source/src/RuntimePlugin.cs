@@ -1,12 +1,11 @@
 using System;
 using System.IO;
-using System.Security.Cryptography;
 using BepInEx;
 using HarmonyLib;
 
 namespace AetherialEndeavorsFixes
 {
-    [BepInPlugin("Outwardz.AetherialEndeavorsFixes.Runtime", "Aetherial Endeavors Fixes Runtime", "0.1.58")]
+    [BepInPlugin("Outwardz.AetherialEndeavorsFixes.Runtime", "Aetherial Endeavors Fixes Runtime", "0.1.61")]
     [BepInDependency("modifamorphic.outward.transmorphic", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.sinai.SideLoader", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("johbenji.npcweapons", BepInDependency.DependencyFlags.SoftDependency)]
@@ -14,17 +13,22 @@ namespace AetherialEndeavorsFixes
     [BepInDependency("com.merofos.outward.runicarsenal", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("zenethian.holdtoaimbows", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.spencer4792.bankofaurai", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(FastLoadSession.PluginId, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(SharedRecipeCoop.PluginId, BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class RuntimePlugin : BaseUnityPlugin
     {
         static bool enabledRepair;
         static BepInEx.Logging.ManualLogSource log;
         void OnApplicationQuit() { AudioTransitionDiagnostics.Quitting = true; }
+        void Update() { PlateauMusicProbe.Tick(); }
         void Start()
         {
             ReportedGameplayFixes.Install(Logger);
             ProjectileAndBackpackFixes.Install(Logger);
             RoutineModDiagnostics.Install(Paths.PluginPath, Logger);
+            PackSetup059.Install(Logger);
+            RespecMerchantFix.Install(Logger);
+            TownStartingPoses.Install(Logger);
             SynchronizedNpcThreadFix.Install(Paths.ManagedPath, Logger);
             MonsoonLoreWalkerSpawnFix.Install(Logger);
             SharedRecipeCoop.Install(this, Logger);
@@ -43,15 +47,23 @@ namespace AetherialEndeavorsFixes
         {
             log = Logger;
             Logger.LogInfo("Running fixes runtime " + typeof(RuntimePlugin).Assembly.GetName().Version);
+            FastLoadSession.Install(Config, Logger);
             FoliageThreadRegistryRepair.Install(Logger);
             FoliagePoolLookupRepair.Install(Logger);
             VegetationStudioLookupRepair.Install(Paths.ManagedPath, Logger);
             gameObject.AddComponent<NavigationDiagnostics>().Log = Logger;
+            // A locked or unreadable XML definition only affects the Thief repair.
+            try { enabledRepair = HasSupportedThief(Paths.PluginPath); }
+            catch (Exception error)
+            {
+                enabledRepair = false;
+                Logger.LogWarning("Thief equipment definition check failed. " + error.Message);
+            }
+            DonorSceneFixes.Initialize(Paths.PluginPath, Paths.ManagedPath, Logger);
+            try { JadeLichNavigationRetryFix.Install(Paths.ManagedPath, Logger); }
+            catch (Exception error) { Logger.LogWarning("Jade Lich navigation setup failed. " + error.Message); }
             try
             {
-                enabledRepair = HasSupportedThief(Paths.PluginPath);
-                DonorSceneFixes.Initialize(Paths.PluginPath,Paths.ManagedPath,Logger);
-                JadeLichNavigationRetryFix.Install(Paths.ManagedPath, Logger);
                 new Harmony("Outwardz.AetherialEndeavorsFixes.Runtime").PatchAll(typeof(RuntimePlugin).Assembly);
                 Logger.LogInfo(enabledRepair ? "Thief equipment fix ready." : "Thief equipment fix inactive: supported repaired definition not found.");
             }
@@ -182,17 +194,28 @@ namespace AetherialEndeavorsFixes
         }
         static bool HasSupportedThief(string directory)
         {
-            foreach (string file in Directory.GetFiles(directory, "-30442_ Thief.xml"))
+            string[] files, children;
+            try
             {
-                if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
-                using (var stream = File.OpenRead(file))
-                using (var sha = SHA256.Create())
-                    if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() == RuntimeKnown.ThiefHash) return true;
+                if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) return false;
+                files = Directory.GetFiles(directory, "-30442_ Thief.xml");
+                children = Directory.GetDirectories(directory);
             }
-            foreach (string child in Directory.GetDirectories(directory))
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+            foreach (string file in files)
+            {
+                try
+                {
+                    if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
+                    if (RuntimeFiles.Identity(file) == RuntimeKnown.ThiefHash) return true;
+                }
+                catch (IOException ex) { if (log != null) log.LogWarning("Skipped unreadable Thief definition. " + ex.Message); }
+                catch (UnauthorizedAccessException ex) { if (log != null) log.LogWarning("Skipped inaccessible Thief definition. " + ex.Message); }
+            }
+            foreach (string child in children)
             {
                 if (child.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase) || child.EndsWith(".old", StringComparison.OrdinalIgnoreCase)) continue;
-                if ((File.GetAttributes(child) & FileAttributes.ReparsePoint) != 0) continue;
                 if (HasSupportedThief(child)) return true;
             }
             return false;

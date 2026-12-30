@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using BepInEx.Logging;
@@ -19,6 +17,7 @@ namespace AetherialEndeavorsFixes
         internal const string HashA = "dd291a4a9b278e62d0a14cb3580398dff1ded9801da71ab8cdf5658cd8ca5a76";
         internal const string HashB = "278f61aad54301b4e471f2f78b9f3c7354baf489863941092b599199aca4bbd3";
         static readonly Dictionary<int, int> generations = new Dictionary<int, int>();
+        static int nextGeneration;
         static NpcContinuationDispatcher dispatcher;
         static Harmony harmony;
         static int lastSceneHandle;
@@ -33,9 +32,7 @@ namespace AetherialEndeavorsFixes
                     throw new InvalidOperationException("Unsupported game build.");
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SynchronizedWorldObjects");
                 if (assembly == null) { log.LogInfo("Synchronized NPC thread fix inactive: NPC helper is not loaded."); return; }
-                string hash;
-                using (var file = File.OpenRead(assembly.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(assembly);
                 if (hash != HashA && hash != HashB) throw new InvalidOperationException("Unsupported NPC helper file: " + hash);
                 var context = SynchronizationContext.Current;
                 if (context == null || context.GetType().FullName != "UnityEngine.UnitySynchronizationContext")
@@ -87,13 +84,20 @@ namespace AetherialEndeavorsFixes
         }
 
         static int Generation(int handle) { int value; return generations.TryGetValue(handle, out value) ? value : 0; }
-        static void SceneUnloaded(Scene scene) { generations[scene.handle] = Generation(scene.handle) + 1; }
+        static void SceneUnloaded(Scene scene) { generations.Remove(scene.handle); }
         static Func<bool> CaptureSceneLifetime()
         {
             var scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid() || !scene.isLoaded) return () => false;
             int handle = scene.handle, generation = Generation(handle);
-            bool valid = scene.IsValid() && scene.isLoaded;
-            return () => valid && Generation(handle) == generation && scene.isLoaded;
+            // Keep entries only for scenes with scheduled callbacks. A recycled
+            // handle must receive a fresh token before accepting callbacks again.
+            if (generation == 0)
+            {
+                do { nextGeneration = unchecked(nextGeneration + 1); } while (nextGeneration == 0);
+                generations[handle] = generation = nextGeneration;
+            }
+            return () => Generation(handle) == generation && scene.isLoaded;
         }
 
         static Task<object> ContinueSetup(Task task, Func<Task, object> callback) { return dispatcher.Continue(task, callback); }

@@ -1,8 +1,6 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -15,11 +13,6 @@ namespace AetherialEndeavorsFixes
         static ManualLogSource log;
         static bool warned;
         static readonly ConditionalWeakTable<ParticleSystem, object> BladeShapes = new ConditionalWeakTable<ParticleSystem, object>();
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string managed, ManualLogSource logger)
         {
             log = logger;
@@ -29,8 +22,8 @@ namespace AetherialEndeavorsFixes
             {
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader_ExtendedEffects");
                 if (assembly == null) return;
-                if (Hash(assembly.Location) != "0f72d4dc45abac91f3d3a4b865c1e359a382d556341ccf91bd6c65bcf2d264a4" ||
-                    Hash(Path.Combine(managed, "Assembly-CSharp.dll")) != "01acb2e4bf1026868f021233bbd923f50a4d971e24582412879cca955f7adfa7")
+                if (RuntimeFiles.Identity(assembly) != "0f72d4dc45abac91f3d3a4b865c1e359a382d556341ccf91bd6c65bcf2d264a4" ||
+                    !DonorSceneFixes.SupportedGame(managed))
                     throw new InvalidOperationException("Unrecognized Extended Effects or game assembly.");
                 var original = AccessTools.Method(typeof(ItemVisual), "AddImbueFX", new[] { typeof(ImbueStack), typeof(Weapon) });
                 var foreign = AccessTools.Method(assembly.GetType("SideLoader_ExtendedEffects.Patches.ItemVisualPatches+ItemVisualAddImbueVFXPatch", true), "Prefix");

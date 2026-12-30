@@ -3,7 +3,7 @@ namespace ValCoopCompatibility {
  public static class Repairs019 {
   public static void SideLoader(ModuleDefinition module) {
    if(module.Types.Any(t=>t.FullName=="AetherialInjected.Loader019"))return;
-   var helper=TemplateInjector016.Inject(module,"AetherialInjected.Loader019","Template019");
+   var helper=InMemoryHelpers.Copy(module,"AetherialInjected.Loader019");
    var method=module.Types.Single(t=>t.FullName=="SideLoader.SL_Item").Methods.Single(m=>m.Name=="GetTexturesFromFolder");
    var hook=method.Body.Instructions.Single(i=>i.Operand is MethodReference&&((MethodReference)i.Operand).DeclaringType.FullName=="AetherialInjected.Loader016"&&((MethodReference)i.Operand).Name=="TextureFiles");
    hook.Operand=helper.Methods.Single(m=>m.Name=="TextureFiles");

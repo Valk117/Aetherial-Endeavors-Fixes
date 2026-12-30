@@ -10,7 +10,7 @@ namespace ValCoopCompatibility
         public static void SideLoader(ModuleDefinition module)
         {
             if(module.Types.Any(t=>t.FullName=="AetherialInjected.Chef015"))return;
-            var helper=TemplateInjector015.Inject(module,"AetherialInjected.Chef015").Methods.Single(m=>m.Name=="Texture");
+            var helper=InMemoryHelpers.Copy(module,"AetherialInjected.Chef015").Methods.Single(m=>m.Name=="Texture");
             var method=module.Types.Single(t=>t.FullName=="SideLoader.SL_SkillTree").Methods.Single(m=>m.Name=="CreateSchool");
             var site=method.Body.Instructions.Single(i=>i.Operand is MethodReference && ((MethodReference)i.Operand).Name=="TryGetValue");
             method.Body.GetILProcessor().InsertBefore(site,Instruction.Create(OpCodes.Ldarg_0));site.OpCode=OpCodes.Call;site.Operand=helper;
@@ -41,7 +41,7 @@ namespace ValCoopCompatibility
         }
         public static void Viewer(ModuleDefinition module)
         {
-            var support=TemplateInjector015.Inject(module,"AetherialInjected.Viewer015");
+            var support=InMemoryHelpers.Copy(module,"AetherialInjected.Viewer015");
             var helper=support.Methods.Single(m=>m.Name=="StatusName");int changed=0;
             foreach(var type in module.Types.Where(t=>t.Name=="ItemEnchantmentInformationHelper" || t.Name=="EnchantmentInformationHelper"))
             {

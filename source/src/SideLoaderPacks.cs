@@ -1,17 +1,15 @@
-// This assembly is a build-time IL template, read by Cecil, never loaded as a plugin.
-// The declarations below Support are compile-only signatures. The injector binds
-// each one to the real type references already present in SideLoader 3.8.4.
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
-using NodeCanvas.Framework;
-using SideLoader;
-using UnityEngine;
+using AetherialContracts.NodeCanvas.Framework;
+using AetherialContracts.SideLoader;
+using AetherialContracts.UnityEngine;
+
 
 namespace AetherialInjected
 {
-    public static class Support
+    internal static class Support
     {
         static AssetBundle scrollBundle;
         public static string[] PackDirectories(string root)
@@ -70,24 +68,4 @@ namespace AetherialInjected
             return scrollBundle;
         }
     }
-}
-
-namespace SideLoader { public class SL_SkillTree {} }
-namespace NodeCanvas.Framework
-{
-    public class Connection {}
-    public class Node { public List<Connection> outConnections { get { return null; } } }
-    public class Graph { public Connection ConnectNodes(Node first, Node next, int a, int b) { return null; } }
-}
-namespace UnityEngine
-{
-    public class Object
-    {
-        public static bool operator ==(Object a, Object b) { return ReferenceEquals(a,b); }
-        public static bool operator !=(Object a, Object b) { return !ReferenceEquals(a,b); }
-        public override bool Equals(object other) { return base.Equals(other); }
-        public override int GetHashCode() { return base.GetHashCode(); }
-    }
-    public class AssetBundle : Object { public static AssetBundle LoadFromFile(string path) { return null; } }
-    public class Texture2D : Object {}
 }

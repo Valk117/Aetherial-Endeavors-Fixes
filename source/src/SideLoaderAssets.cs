@@ -1,19 +1,22 @@
 using System;using System.IO;using System.Collections.Generic;using System.Reflection;using System.Security.Cryptography;
+using AetherialContracts;
+using SideLoader = AetherialContracts.SideLoader;
+
 namespace AetherialInjected
 {
- public static class Loader017
+ internal static class Loader017
  {
-  static readonly Dictionary<string,UnityEngine.AssetBundle> shared=new Dictionary<string,UnityEngine.AssetBundle>();
+  static readonly Dictionary<string,AetherialContracts.UnityEngine.AssetBundle> shared=new Dictionary<string,AetherialContracts.UnityEngine.AssetBundle>();
   static readonly FieldInfo statuses=typeof(ResourcesPrefabManager).GetField("STATUSEFFECT_PREFABS",BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic);
   static bool championsSeen;
-  public static UnityEngine.AssetBundle Bundle(SideLoader.SLPack pack,string folder,string name)
+  public static AetherialContracts.UnityEngine.AssetBundle Bundle(SideLoader.SLPack pack,string folder,string name)
   {
    if(pack.Name=="Champions of Elatt")championsSeen=true;
    if((pack.Name!="Champions of Elatt"&&pack.Name!="johbenji-npcweapons")||(name!="ghost"&&name!="thermalspear"))return pack.LoadAssetBundle(folder,name);
    string path=Path.Combine(folder,name),hash=null;
    if(File.Exists(path))using(var stream=File.OpenRead(path))using(var sha=SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
    if(!KnownBundle(name,hash))return pack.LoadAssetBundle(folder,name);
-   UnityEngine.AssetBundle bundle;
+   AetherialContracts.UnityEngine.AssetBundle bundle;
    if(shared.TryGetValue(hash,out bundle)&&bundle){SideLoader.SL.Log("Aetherial Endeavors: reusing verified shared bundle "+name+" for "+pack.Name);return bundle;}
    bundle=pack.LoadAssetBundle(folder,name);if(bundle)shared[hash]=bundle;return bundle;
   }
@@ -41,10 +44,3 @@ namespace AetherialInjected
   }
  }
 }
-namespace UnityEngine {public class Object {public static implicit operator bool(Object x){return x!=null;}}public class AssetBundle:Object {}}
-public class StatusEffect:UnityEngine.Object {}
-public class ResourcesPrefabManager {public StatusEffect GetStatusEffectPrefab(string name){return null;}}
-public struct UID {}
-public struct Tag {public static Tag None;public string TagName;public UID UID{get{return new UID();}}public bool IsSet{get{return true;}}public Tag(string id,string name){TagName=name;}}
-public class TagSourceManager:UnityEngine.Object {public static TagSourceManager Instance;public static Tag TagRoot{get{return Tag.None;}}public List<Tag> DbTags{get{return null;}}public void RefreshTags(bool value){}}
-namespace SideLoader {public class SLPack {public string Name{get{return null;}}public UnityEngine.AssetBundle LoadAssetBundle(string folder,string name){return null;}}public static class SL {public static void Log(string text){}}}

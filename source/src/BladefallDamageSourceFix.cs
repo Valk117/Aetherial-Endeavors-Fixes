@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -14,11 +13,6 @@ namespace AetherialEndeavorsFixes
         static FieldInfo target, newId;
         static ManualLogSource log;
         static bool warned;
-        static string Hash(string file)
-        {
-            using (var stream = File.OpenRead(file)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.BladefallDamageSource");
@@ -27,10 +21,10 @@ namespace AetherialEndeavorsFixes
             {
                 string file = Path.Combine(plugins, "SaintDE-DragonKnight/SideLoader/Items/-1008_Bladefall/-1008_Bladefall.xml");
                 if (!File.Exists(file)) return;
-                if (Hash(file) != "dca07df90bef5f618b452cd960716628d494044b58014994d9dde70363dc8e54" || !DonorSceneFixes.SupportedGame(managed))
+                if (RuntimeFiles.Identity(file) != "dca07df90bef5f618b452cd960716628d494044b58014994d9dde70363dc8e54" || !DonorSceneFixes.SupportedGame(managed))
                     throw new InvalidOperationException("Unsupported Bladefall definition or game build.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052")
                     throw new InvalidOperationException("Unsupported SideLoader build.");
                 templateType = side.GetType("SideLoader.SL_MeleeSkill", true);
                 var itemType = side.GetType("SideLoader.SL_Item", true);

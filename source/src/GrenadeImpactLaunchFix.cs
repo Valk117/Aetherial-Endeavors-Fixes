@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -27,11 +26,9 @@ namespace AetherialEndeavorsFixes
             try
             {
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a =>
-                    a.GetName().Name == "GrenadeExplodeOnImpact" && File.Exists(a.Location));
+                    a.GetName().Name == "GrenadeExplodeOnImpact" && File.Exists(RuntimeFiles.SourcePath(a)));
                 if (assembly == null) return;
-                string hash;
-                using (var file = File.OpenRead(assembly.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(assembly);
                 if (hash != SupportedMod) return;
 
                 var launch = AccessTools.DeclaredMethod(typeof(ShootProjectile), "PerformShootProjectile",

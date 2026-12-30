@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -26,8 +24,7 @@ namespace AetherialEndeavorsFixes
         {
             var a = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(x => x.GetName().Name == name);
             if (a == null) throw new InvalidOperationException("Optional assembly not loaded: " + name);
-            using (var stream = File.OpenRead(a.Location)) using (var sha = SHA256.Create())
-                if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() != expected)
+            if (RuntimeFiles.Identity(a) != expected)
                     throw new InvalidOperationException("Unsupported " + name + " assembly.");
             return a;
         }

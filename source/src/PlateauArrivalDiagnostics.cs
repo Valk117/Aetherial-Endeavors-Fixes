@@ -33,6 +33,8 @@ namespace AetherialEndeavorsFixes
                 log = logger;
                 SceneManager.sceneLoaded += Loaded;
                 SceneManager.sceneUnloaded += Unloaded;
+                PlateauMusicProbe.Install(harmony, logger);
+                PlateauQuestRestore.Install(logger);
             }
             catch (Exception e)
             {
@@ -59,6 +61,7 @@ namespace AetherialEndeavorsFixes
         {
             if (!plugin || scene.name != "AntiqueField" || mode == LoadSceneMode.Additive) return;
             sceneHandle = scene.handle;
+            PlateauQuestRestore.Begin(scene.handle);
             sync = lateSync = questNotices = bufferedCalls = 0;
             collecting = true;
             plugin.StartCoroutine(Sample(++generation));
@@ -99,7 +102,7 @@ namespace AetherialEndeavorsFixes
                 "Plateau arrival: quest syncs={0}, after loading={1}, quest update/completion calls={2}, all buffered UI calls={3}. " +
                 "Unpaused play: {4:F1}s, frames={5}, FPS={6:F1}, over 50ms={7}, worst={8:F1}ms, unfocused frames={9}.",
                 sync, lateSync, questNotices, bufferedCalls, seconds, frames,
-                seconds > 0 ? frames / seconds : 0f, slow, worst * 1000f, unfocused));
+                seconds > 0 ? frames / seconds : 0f, slow, worst * 1000f, unfocused) + PlateauQuestRestore.Summary());
         }
     }
 }

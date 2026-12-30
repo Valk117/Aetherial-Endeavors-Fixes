@@ -1,7 +1,5 @@
 using System;
-using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -16,11 +14,6 @@ namespace AetherialEndeavorsFixes
     internal static class TransmorphicVisualPoolFix
     {
         const string Owner = "Outwardz.AetherialEndeavorsFixes.TransmorphicVisualPool";
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string managed, ManualLogSource log)
         {
             var harmony = new Harmony(Owner);
@@ -29,8 +22,8 @@ namespace AetherialEndeavorsFixes
             {
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "ModifAmorphic.Outward.Transmorphic");
                 if (assembly == null) return;
-                if (Hash(assembly.Location) != "9e90798c31b31e8481d56d6eaaa8f0f148c09e76522796442520df3164be55ef" ||
-                    Hash(Path.Combine(managed, "Assembly-CSharp.dll")) != "01acb2e4bf1026868f021233bbd923f50a4d971e24582412879cca955f7adfa7")
+                if (RuntimeFiles.Identity(assembly) != "9e90798c31b31e8481d56d6eaaa8f0f148c09e76522796442520df3164be55ef" ||
+                    !DonorSceneFixes.SupportedGame(managed))
                     throw new InvalidOperationException("Unrecognized Transmorphic or game assembly.");
                 var foreign = AccessTools.Method(assembly.GetType("ModifAmorphic.Outward.Modules.Items.Patches.ItemManagerPatches", true), "PutBackVisualItemIDFix");
                 var putBack = AccessTools.Method(typeof(ItemManager), "PutBackVisual", new[] { typeof(int), typeof(ItemVisual) });

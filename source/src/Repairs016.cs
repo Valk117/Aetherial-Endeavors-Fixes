@@ -16,7 +16,7 @@ namespace ValCoopCompatibility
   }
   public static void Bank(ModuleDefinition module)
   {
-   var helper=TemplateInjector016.Inject(module,"AetherialInjected.Bank016","BankTemplate016").Methods.Single(m=>m.Name=="AddCollision");
+   var helper=InMemoryHelpers.Copy(module,"AetherialInjected.Bank016").Methods.Single(m=>m.Name=="AddCollision");
    var method=module.Types.Single(t=>t.FullName=="BankOfAurai.BankBody").Methods.Single(m=>m.Name=="AttachCloneGO");
    var store=method.Body.Instructions.Single(i=>i.OpCode==OpCodes.Stsfld&&((FieldReference)i.Operand).Name=="s_currentBody"&&i.Previous.OpCode==OpCodes.Ldloc_0);
    var il=method.Body.GetILProcessor();var source=Instruction.Create(OpCodes.Ldarg_0);var clone=Instruction.Create(OpCodes.Ldloc_0);
@@ -40,7 +40,7 @@ namespace ValCoopCompatibility
     if((string)i.Operand=="stormcancer-Cooking_Master"){i.Operand="cooking_master";changes++;}
    }
    Require(changes==2,"Expected the two old chef pack names");
-   var support=TemplateInjector016.Inject(module,"AetherialInjected.Loader016","Template016");
+   var support=InMemoryHelpers.Copy(module,"AetherialInjected.Loader016");
    var method=module.Types.Single(t=>t.FullName=="SideLoader.Serializer").Methods.Single(m=>m.Name=="GetGameType");
    var sub=method.Body.Instructions.Single(i=>i.Operand is MethodReference&&((MethodReference)i.Operand).Name=="Substring");
    var start=sub;for(int n=0;n<8;n++)start=start.Previous;

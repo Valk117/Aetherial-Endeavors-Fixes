@@ -5,7 +5,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -27,11 +26,6 @@ namespace AetherialEndeavorsFixes
             "6105da90fdf3f81ef8c06050cac6f18b1f361b277d038c08450175122b52a356",
             "fa023fb8b54ab8c43117140317144c8d3884688cb740af1a82489468d9286305"
         };
-        static string Hash(string path)
-        {
-            using (var input = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
-        }
         static IEnumerable<string> Find(string directory, string name)
         {
             string[] files;
@@ -47,7 +41,8 @@ namespace AetherialEndeavorsFixes
             catch (DirectoryNotFoundException) { yield break; }
             catch (PathTooLongException) { yield break; }
             foreach (var file in files)
-                if (string.Equals(Path.GetFileName(file), name, StringComparison.OrdinalIgnoreCase) &&
+                if ((name == null ? names.Contains(Path.GetFileName(file), StringComparer.OrdinalIgnoreCase)
+                                   : string.Equals(Path.GetFileName(file), name, StringComparison.OrdinalIgnoreCase)) &&
                     (File.GetAttributes(file) & FileAttributes.ReparsePoint) == 0) yield return file;
             foreach (var child in children)
             {
@@ -69,12 +64,14 @@ namespace AetherialEndeavorsFixes
             {
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
                 if (side == null) return;
-                string sideHash = Hash(side.Location);
+                string sideHash = RuntimeFiles.Identity(side);
                 if (sideHash != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052" && sideHash != "d56a937169c353096818b9a73c8c2aecce65eb2c4eb291dd79d4b717494c14ec") return;
+                // Walk the profile once. Keep the duplicate-file guard per recipe.
+                var candidates = Find(plugins, null).ToLookup(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase);
                 for (int i = 0; i < names.Length; ++i)
                 {
-                    var files = Find(plugins, names[i]).ToArray();
-                    if (files.Length == 1 && Hash(files[0]) == hashes[i]) missingBrews.Add(uids[i], results[i]);
+                    var files = candidates[names[i]].ToArray();
+                    if (files.Length == 1 && RuntimeFiles.Identity(files[0]) == hashes[i]) missingBrews.Add(uids[i], results[i]);
                 }
                 if (missingBrews.Count == 0) return;
                 var type = side.GetType("SideLoader.SL_Recipe", true);
@@ -112,7 +109,7 @@ namespace AetherialEndeavorsFixes
             {
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "ModifAmorphic.Outward.Transmorphic");
                 if (assembly == null) return;
-                if (Hash(assembly.Location) != "9e90798c31b31e8481d56d6eaaa8f0f148c09e76522796442520df3164be55ef")
+                if (RuntimeFiles.Identity(assembly) != "9e90798c31b31e8481d56d6eaaa8f0f148c09e76522796442520df3164be55ef")
                 {
                     log.LogWarning("Transmorphic recipe compatibility inactive: unrecognized DLL.");
                     return;

@@ -14,6 +14,8 @@ namespace AetherialEndeavorsFixes
         static ManualLogSource log;
         static int returnDepth;
         static int returnEpoch;
+        static bool clearingCharacters;
+        static bool reportedSquad;
         internal static bool ReturningToMenu { get { return returnDepth > 0; } }
 
         internal static void Install(string managed, ManualLogSource logger)
@@ -40,7 +42,32 @@ namespace AetherialEndeavorsFixes
             {
                 if (harmony != null) harmony.UnpatchSelf();
                 logger.LogWarning("Scene exit guards inactive; original cleanup retained. " + ex);
+                return;
             }
+            // Older releases already stop behaviour trees. AISquad.Update is a
+            // separate Unity callback and can run after DestroyImmediate.
+            var squads = new Harmony("Outwardz.AetherialEndeavorsFixes.DepartingSquads");
+            try
+            {
+                squads.Patch(AccessTools.DeclaredMethod(typeof(AISquad), "Update", Type.EmptyTypes),
+                    prefix: new HarmonyMethod(typeof(SceneExitFix), "CanUpdateSquad"));
+            }
+            catch (Exception ex)
+            {
+                squads.UnpatchSelf();
+                logger.LogWarning("Departing squad guard inactive. " + ex.Message);
+            }
+        }
+
+        static bool CanUpdateSquad()
+        {
+            if (!clearingCharacters || !ReturningToMenu) return true;
+            if (!reportedSquad)
+            {
+                reportedSquad = true;
+                if (log != null) log.LogInfo("Skipped departing squad updates during return-to-menu character cleanup.");
+            }
+            return false;
         }
 
         static bool CameraStillAvailable(CharacterCamera __instance)
@@ -52,12 +79,15 @@ namespace AetherialEndeavorsFixes
         {
             if (__result != null) __result = new ReturnRoutine(__result);
         }
-        static void NewWorldLoad()
+        internal static event Action TravelStarted;
+        static void NewWorldLoad(bool ___m_loadingLevel)
         {
             // Unity can abandon a coroutine without disposing its iterator.
             // A later world load must never inherit that old transition state.
             returnEpoch++;
             returnDepth = 0;
+            clearingCharacters = false;
+            if (!___m_loadingLevel && TravelStarted != null) TravelStarted();
         }
 
         // Scope follows execution, not creation of the iterator. Preserve every
@@ -86,7 +116,7 @@ namespace AetherialEndeavorsFixes
             {
                 if (finished) return;
                 finished = true;
-                if (entered && epoch == returnEpoch) returnDepth--;
+                if (entered && epoch == returnEpoch && --returnDepth == 0) clearingCharacters = false;
             }
             public void Dispose()
             {
@@ -100,6 +130,8 @@ namespace AetherialEndeavorsFixes
         static void BeforeClearCharacters()
         {
             if (!ReturningToMenu) return;
+            clearingCharacters = true;
+            reportedSquad = false;
             // ClearAllCharacters uses DestroyImmediate. Stop scene-local NPC
             // trees while all of their agents/targets still exist, rather than
             // waiting for each component's destruction-order-dependent callback.

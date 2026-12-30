@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -13,11 +12,6 @@ namespace AetherialEndeavorsFixes
         const string DefinitionHash = "dca07df90bef5f618b452cd960716628d494044b58014994d9dde70363dc8e54";
         const string ClassfixesRageHash = "b9bb44d3a5b860bfea75b419c6d4788379ff245efd93be831a567c613adb3e54";
         static bool classfixesRage;
-        static string Hash(string path)
-        {
-            using (var input = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
-        }
         static IEnumerable<string> Definitions(string directory)
         {
             return Candidates(directory, "-1008_Bladefall.xml");
@@ -57,12 +51,12 @@ namespace AetherialEndeavorsFixes
             {
                 var files = Definitions(plugins).ToArray();
                 if (files.Length == 0) return;
-                if (files.Length != 1 || Hash(files[0]) != DefinitionHash || !DonorSceneFixes.SupportedGame(managed))
+                if (files.Length != 1 || RuntimeFiles.Identity(files[0]) != DefinitionHash || !DonorSceneFixes.SupportedGame(managed))
                     throw new InvalidOperationException("Bladefall definition or game build differs from the verified build.");
                 var customRage = Candidates(plugins, "Rage Amp.xml").ToArray();
-                classfixesRage = customRage.Length == 1 && Hash(customRage[0]) == ClassfixesRageHash;
+                classfixesRage = customRage.Length == 1 && RuntimeFiles.Identity(customRage[0]) == ClassfixesRageHash;
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                var hash = side == null ? "" : Hash(side.Location);
+                var hash = side == null ? "" : RuntimeFiles.Identity(side);
                 if (hash != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052" &&
                     hash != "d56a937169c353096818b9a73c8c2aecce65eb2c4eb291dd79d4b717494c14ec")
                     throw new InvalidOperationException("Unsupported SideLoader build.");

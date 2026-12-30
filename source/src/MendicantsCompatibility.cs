@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Serialization;
 using BepInEx.Logging;
@@ -24,11 +23,6 @@ namespace AetherialEndeavorsFixes
         static readonly HashSet<string> reported = new HashSet<string>();
         static readonly string[] owners = { "Dsze-Mendicants", "johbenji-npcweapons", "classfixesmes" };
 
-        static string Hash(string path)
-        {
-            using (var f = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
-        }
         static IEnumerable<string> Definitions(string directory)
         {
             if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) yield break;
@@ -49,15 +43,15 @@ namespace AetherialEndeavorsFixes
                 var inputs = new string[3];
                 foreach (var path in Definitions(plugins))
                 {
-                    int i = Array.IndexOf(MendicantsKnown.JinxHashes, Hash(path));
+                    int i = Array.IndexOf(MendicantsKnown.JinxHashes, RuntimeFiles.Identity(path));
                     if (i < 0) continue;
                     if (inputs[i] != null) { logger.LogWarning("Mendicants Jinx compatibility inactive: duplicate supported definitions."); return; }
-                    inputs[i] = File.ReadAllText(path);
+                    inputs[i] = RuntimeFiles.ReadXml(path);
                 }
                 if (inputs.Any(s => s == null)) { logger.LogInfo("Mendicants Jinx compatibility inactive: the supported Mendicants, NPC Weapons and Classfixes Part 3 definitions are not all installed."); return; }
                 if (!DonorSceneFixes.SupportedGame(managed)) { logger.LogWarning("Mendicants Jinx compatibility inactive: unsupported game build."); return; }
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != MendicantsKnown.SideLoaderHash)
+                if (side == null || RuntimeFiles.Identity(side) != MendicantsKnown.SideLoaderHash)
                 { logger.LogWarning("Mendicants Jinx compatibility inactive: unsupported SideLoader build."); return; }
                 merged = MendicantsJinxMerge.Build(inputs[0], inputs[1], inputs[2]);
                 skillType = side.GetType("SideLoader.SL_AttackSkill", true);

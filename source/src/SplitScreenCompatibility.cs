@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
@@ -40,9 +38,7 @@ namespace AetherialEndeavorsFixes
             var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.SplitScreen." + guid);
             try
             {
-                using (var file = File.OpenRead(plugin.Location))
-                using (var sha = SHA256.Create())
-                    if (!expectedHashes.Contains(BitConverter.ToString(sha.ComputeHash(file)).Replace("-", ""), StringComparer.OrdinalIgnoreCase))
+                if (!expectedHashes.Contains(RuntimeFiles.Identity(plugin), StringComparer.OrdinalIgnoreCase))
                         throw new InvalidOperationException("Unsupported installed DLL.");
                 patch(plugin.Instance.GetType().Assembly, harmony);
                 log.LogInfo("Local co-op compatibility ready for " + guid + ".");

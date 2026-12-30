@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine.SceneManagement;
@@ -29,9 +27,7 @@ namespace AetherialEndeavorsFixes
                 if (!DonorSceneFixes.SupportedGame(managed)) return;
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetType("Champions_of_Elatt.NPCs.AudioManagerGuard/OnDestroyPatch".Replace('/', '+')) != null);
                 if (assembly == null) return;
-                string hash;
-                using (var stream = File.OpenRead(assembly.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(assembly);
                 if (hash != ChampionsKnown.Hash110Fixed && hash != ChampionsKnown.Hash110)
                     throw new InvalidOperationException("Unsupported Champions audio diagnostic build.");
                 var type = assembly.GetType("Champions_of_Elatt.NPCs.AudioManagerGuard+OnDestroyPatch", true);

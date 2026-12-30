@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -22,11 +21,9 @@ namespace AetherialEndeavorsFixes
             try
             {
                 var champions = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a =>
-                    a.GetName().Name == "Outward_Champions_of_Elatt" && File.Exists(a.Location));
+                    a.GetName().Name == "Outward_Champions_of_Elatt" && File.Exists(RuntimeFiles.SourcePath(a)));
                 if (champions == null) return;
-                string hash;
-                using (var file = File.OpenRead(champions.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(champions);
                 if (hash != ChampionsKnown.Hash110 && hash != ChampionsKnown.Hash110Fixed) return;
                 var type = champions.GetType("Champions_of_Elatt.NPCs.RitualEnemySpawner", true);
                 var build = AccessTools.DeclaredMethod(type, "BuildOne", new[] { typeof(string), typeof(string), typeof(string),

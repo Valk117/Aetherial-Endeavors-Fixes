@@ -6,7 +6,7 @@ namespace ValCoopCompatibility
   public static void SideLoader(ModuleDefinition module)
   {
    if(module.Types.Any(t=>t.FullName=="AetherialInjected.Loader017"))return;
-   var helper=TemplateInjector016.Inject(module,"AetherialInjected.Loader017","Template017");
+   var helper=InMemoryHelpers.Copy(module,"AetherialInjected.Loader017");
    var load=module.Types.Single(t=>t.FullName=="SideLoader.SLPacks.Categories.AssetBundleCategory").Methods.Single(m=>m.Name=="LoadContent");
    var call=load.Body.Instructions.Single(i=>i.Operand is MethodReference&&((MethodReference)i.Operand).Name=="LoadAssetBundle");
    call.OpCode=OpCodes.Call;call.Operand=helper.Methods.Single(m=>m.Name=="Bundle");

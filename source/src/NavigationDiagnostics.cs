@@ -22,14 +22,37 @@ namespace AetherialEndeavorsFixes
         float tempDue;
         string tempLocation;
         string tempTrace;
+        int loadSerial, warningLoad;
+        string departing;
+        int loadFrame, warningFrame, lastWarningFrame;
+        float loadStarted;
+
+        // The engine may first report an overdue job in the staging scene, after
+        // the source town has gone. Keep only the departure name and timing.
+        internal void BeginTravel()
+        {
+            ++loadSerial;
+            departing = SceneManagerHelper.ActiveSceneName;
+            loadFrame = Time.frameCount;
+            loadStarted = Time.realtimeSinceStartup;
+        }
+
         void ObserveTemp(string trace)
         {
+            if (tempWarnings > 0 && warningLoad != loadSerial) ReportTemp();
+            lastWarningFrame = Time.frameCount;
             if (tempWarnings++ == 0)
             {
+                warningFrame = lastWarningFrame;
+                warningLoad = loadSerial;
                 tempDue = Time.realtimeSinceStartup + 3f;
                 var loader = NetworkLevelLoader.Instance;
                 tempLocation = SceneManagerHelper.ActiveSceneName + (loader && loader.InLoading ?
                     " loading " + loader.TargetScene : " during gameplay or menu");
+                if (loader && loader.InLoading && !string.IsNullOrEmpty(departing) && !SceneExitFix.ReturningToMenu)
+                    tempLocation += " (from " + departing + ", " + (warningFrame - loadFrame) +
+                        " frames / " + (Time.realtimeSinceStartup - loadStarted).ToString("F2", CultureInfo.InvariantCulture) +
+                        " s after load start)";
             }
             if (string.IsNullOrEmpty(tempTrace) && !string.IsNullOrEmpty(trace))
                 tempTrace = trace.Substring(0, Math.Min(trace.Length, 1200));
@@ -40,11 +63,18 @@ namespace AetherialEndeavorsFixes
             tempWarnings = 0;
             if (Log != null)
                 Log.LogInfo("Unity temporary job memory warnings=" + count + ", first seen in " +
-                    tempLocation + ". " + (tempTrace ?? "No allocation trace supplied by Unity."));
+                    tempLocation + ". Warning span=" + (lastWarningFrame - warningFrame) +
+                    " frames. " + (tempTrace ?? "No allocation trace supplied by Unity."));
             tempTrace = null;
         }
-        void OnEnable() { Application.logMessageReceived += OnMessage; }
-        void OnDisable() { Application.logMessageReceived -= OnMessage; pending=false; earlyPending=false; warnings=0; origin=null; tempWarnings=0; tempTrace=null; }
+        void OnEnable() { SceneExitFix.TravelStarted += BeginTravel; Application.logMessageReceived += OnMessage; }
+        void OnDisable()
+        {
+            SceneExitFix.TravelStarted -= BeginTravel;
+            Application.logMessageReceived -= OnMessage;
+            if (tempWarnings > 0) ReportTemp();
+            pending=false; earlyPending=false; warnings=0; origin=null; departing=null;
+        }
         void OnMessage(string message, string trace, LogType type)
         {
             if (message != null && message.StartsWith("Internal: JobTempAlloc has allocations that are more than", StringComparison.Ordinal))

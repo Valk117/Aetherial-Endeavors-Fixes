@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -30,10 +29,8 @@ namespace AetherialEndeavorsFixes
             {
                 if (!DonorSceneFixes.SupportedGame(managed)) { logger.LogWarning("Trainer identity fix inactive: unsupported game build."); return; }
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || !File.Exists(side.Location)) { logger.LogWarning("Trainer identity fix inactive: SideLoader is not loaded."); return; }
-                string hash;
-                using (var input = File.OpenRead(side.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
+                if (side == null || !File.Exists(RuntimeFiles.SourcePath(side))) { logger.LogWarning("Trainer identity fix inactive: SideLoader is not loaded."); return; }
+                string hash = RuntimeFiles.Identity(side);
                 if (hash != SupportedSideLoader) { logger.LogWarning("Trainer identity fix inactive: unsupported SideLoader file."); return; }
                 if (activatorRegistered == null || triggerRegistered == null || activatorRegistered.FieldType != typeof(bool) || triggerRegistered.FieldType != typeof(bool))
                     throw new InvalidOperationException("Registration fields differ from the tested build.");

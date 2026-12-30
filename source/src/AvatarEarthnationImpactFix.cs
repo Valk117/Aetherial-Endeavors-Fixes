@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -26,10 +25,10 @@ namespace AetherialEndeavorsFixes
             var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.AvatarEarthnationImpact");
             try
             {
-                if (Hash(definition) != DefinitionHash) return;
+                if (RuntimeFiles.Identity(definition) != DefinitionHash) return;
                 if (!DonorSceneFixes.SupportedGame(managed)) throw new InvalidOperationException("Unsupported game.");
                 var sideLoader = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (sideLoader == null || Hash(sideLoader.Location) != SideLoaderHash)
+                if (sideLoader == null || RuntimeFiles.Identity(sideLoader) != SideLoaderHash)
                     throw new InvalidOperationException("Unsupported SideLoader build.");
 
                 skillType = sideLoader.GetType("SideLoader.SL_Skill", true);
@@ -45,12 +44,6 @@ namespace AetherialEndeavorsFixes
             }
         }
 
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path))
-            using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
 
         static object Get(object instance, string field)
         {

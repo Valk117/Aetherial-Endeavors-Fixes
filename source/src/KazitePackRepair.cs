@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -17,7 +18,7 @@ namespace ValCoopCompatibility
         const string PoisonScrollHash = "527f0ced2dca01419bc53e58ceedfd4c087faccc3f6328084d63eeded1b70669";
         const string DispersionHash = "4947605e8f78e4d6e14d7df98dac597a643ce6565adaefbe74dbabea0fbfd1d7";
 
-        internal static void Run(string plugins, string state, ManualLogSource log)
+        internal static void Run(string plugins, ManualLogSource log)
         {
             string package = Path.Combine(plugins, PackageName);
             string manifest = Path.Combine(package, "manifest.json");
@@ -26,38 +27,21 @@ namespace ValCoopCompatibility
             string installed = Path.Combine(package, "SideLoader");
             if (Directory.Exists(installed))
             {
-                RepairFiles(installed, Path.Combine(state, PackageName + "-1.2.3"), log);
+                RepairFiles(installed, log);
                 return;
             }
 
             // The loader should only reconstruct an enabled installation of this release.
-            if (!Matches(Path.Combine(package, Trainer), TrainerHash)) return;
-            string cached = FindCachedTree(plugins);
+            if (File.Exists(installed) || !Matches(Path.Combine(package, Trainer), TrainerHash)) return;
+            var cached = FindCachedTree(plugins);
             if (cached == null)
             {
                 log.LogWarning("KaziteBlademaster 1.2.3 is flattened, and its original SideLoader folders are missing from the mod-manager cache.");
                 return;
             }
-            string stage = Path.Combine(package, ".ae-kazite-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".disabled");
-            Directory.CreateDirectory(stage);
-            try
-            {
-                foreach (string file in RepairEngine.SafeFiles(cached))
-                {
-                    string destination = Path.Combine(stage, Relative(cached, file));
-                    Directory.CreateDirectory(Path.GetDirectoryName(destination));
-                    File.Copy(file, destination);
-                }
-                if (TreeHash(stage) != OriginalTreeHash)
-                    throw new IOException("The cached KaziteBlademaster folder changed during the copy.");
-                RepairFiles(stage, null, log);
-                Directory.Move(stage, installed);
-                log.LogInfo("Restored KaziteBlademaster 1.2.3 SideLoader folders from the original local cache.");
-            }
-            finally
-            {
-                if (Directory.Exists(stage)) Directory.Delete(stage, true);
-            }
+            SideLoaderContent.Mount(installed, cached);
+            RepairFiles(installed, log);
+            log.LogInfo("Using KaziteBlademaster 1.2.3 SideLoader folders in memory from the verified local cache.");
         }
 
         static bool Matches(string file, string expected)
@@ -71,22 +55,14 @@ namespace ValCoopCompatibility
             return file.Substring(root.Length + 1).Replace(Path.DirectorySeparatorChar, '/');
         }
 
-        static string TreeHash(string root)
-        {
-            string index = string.Concat(RepairEngine.SafeFiles(root)
-                .OrderBy(file => Relative(root, file), StringComparer.Ordinal)
-                .Select(file => Relative(root, file) + "\t" + RepairEngine.Hash(File.ReadAllBytes(file)) + "\n"));
-            return RepairEngine.Hash(Encoding.UTF8.GetBytes(index));
-        }
-
-        static string FindCachedTree(string plugins)
+        static IDictionary<string, byte[]> FindCachedTree(string plugins)
         {
             var profile = Directory.GetParent(plugins).Parent;
             var profiles = profile == null ? null : profile.Parent;
             if (profiles != null && profiles.Parent != null &&
                 string.Equals(profiles.Name, "profiles", StringComparison.OrdinalIgnoreCase))
             {
-                string sibling = CachedTree(Path.Combine(profiles.Parent.FullName, "cache"));
+                var sibling = CachedTree(Path.Combine(profiles.Parent.FullName, "cache"));
                 if (sibling != null) return sibling;
             }
 
@@ -95,45 +71,48 @@ namespace ValCoopCompatibility
             return CachedTree(defaultCache);
         }
 
-        static string CachedTree(string cache)
+        static IDictionary<string, byte[]> CachedTree(string cache)
         {
             string version = Path.Combine(cache, PackageName, "1.2.3");
             string tree = Path.Combine(version, "SideLoader");
-            return Directory.Exists(tree) && !RepairEngine.HasLinkInPath(tree) &&
-                Matches(Path.Combine(version, "manifest.json"), ManifestHash) && TreeHash(tree) == OriginalTreeHash ? tree : null;
+            if (!Directory.Exists(tree) || RepairEngine.HasLinkInPath(tree) ||
+                !Matches(Path.Combine(version, "manifest.json"), ManifestHash)) return null;
+            var files = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+            long total = 0;
+            foreach (string file in RepairEngine.SafeFiles(tree))
+            {
+                total += new FileInfo(file).Length;
+                if (total > 8 * 1024 * 1024 || files.Count >= 100) return null;
+                files.Add(Relative(tree, file), File.ReadAllBytes(file));
+            }
+            string index = String.Concat(files.Select(f => f.Key + "\t" + RepairEngine.Hash(f.Value) + "\n"));
+            return RepairEngine.Hash(Encoding.UTF8.GetBytes(index)) == OriginalTreeHash ? files : null;
         }
 
-        static void RepairFiles(string root, string backupRoot, ManualLogSource log)
+        static void RepairFiles(string root, ManualLogSource log)
         {
             if (RepairEngine.HasLinkInPath(root)) return;
-            Replace(root, backupRoot, "Characters/" + Trainer, TrainerHash, RepairTrainer, log);
-            Replace(root, backupRoot, "Recipes/Untitled Recipe_2.xml", PoisonRecipeHash, RepairPoisonRecipe, log);
-            Replace(root, backupRoot, "Items/-100008 poison kunai recipe/-100008_Crafting_ poison Kunai.xml",
+            Replace(root, "Characters/" + Trainer, TrainerHash, RepairTrainer, log);
+            Replace(root, "Recipes/Untitled Recipe_2.xml", PoisonRecipeHash, RepairPoisonRecipe, log);
+            Replace(root, "Items/-100008 poison kunai recipe/-100008_Crafting_ poison Kunai.xml",
                 PoisonScrollHash, bytes => RepairEngine.RepairXml(bytes, "<RecipeUID>ToxKunai</RecipeUID>", "<RecipeUID>Kunaitox</RecipeUID>"), log);
-            Replace(root, backupRoot, "Items/-100005 smashing dispersion/-77782 smashing dispersion.xml",
+            Replace(root, "Items/-100005 smashing dispersion/-77782 smashing dispersion.xml",
                 DispersionHash, RepairDispersion, log);
         }
 
-        static void Replace(string root, string backupRoot, string relative, string hash,
+        static void Replace(string root, string relative, string hash,
             Func<byte[], byte[]> transform, ManualLogSource log)
         {
             string file = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-            if (!Matches(file, hash) || RepairEngine.HasLinkInPath(Path.GetDirectoryName(file))) return;
-            byte[] original = File.ReadAllBytes(file);
-            if (RepairEngine.Hash(original) != hash) throw new IOException("KaziteBlademaster file changed during repair: " + relative);
-            byte[] repaired = transform(original);
-            if (backupRoot != null)
-            {
-                string backup = Path.Combine(backupRoot, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (RepairEngine.HasLinkInPath(Path.GetDirectoryName(backup)))
-                    throw new IOException("KaziteBlademaster backup path contains a link.");
-                Directory.CreateDirectory(Path.GetDirectoryName(backup));
-                if (!File.Exists(backup)) RepairEngine.WriteAtomic(backup, original);
-                else if (!Matches(backup, hash)) throw new IOException("KaziteBlademaster backup changed: " + relative);
-            }
-            if (!Matches(file, hash)) throw new IOException("KaziteBlademaster file changed before replacement: " + relative);
-            RepairEngine.WriteAtomic(file, repaired);
-            log.LogInfo("Repaired KaziteBlademaster " + relative + ".");
+            byte[] original = SideLoaderContent.Original(file);
+            if (original == null || RepairEngine.Hash(original) != hash) return;
+            string output;
+            if (hash == TrainerHash) output = "9c84c785f57d9723a5ec8c74744fe00122e6cdd94eafb0c710ce63e164ca05d2";
+            else if (hash == PoisonRecipeHash) output = "a8f281de512e9cfe45c6d6aeedd3275c28944c3e16b26f1d8dc502b5c2a386cb";
+            else if (hash == PoisonScrollHash) output = "3bbe61438f161860d705e60ba05d3412b81963c55cdf7a49a3aa253cb36d3022";
+            else if (hash == DispersionHash) output = "da1996d1d491d053e6221a8e82d1f47ec972e9b4491154aa60e273acfb7c9b8d";
+            else throw new IOException("Unknown Kazite repair.");
+            SideLoaderContent.AddSpecial(file, transform(original), output, log);
         }
 
         static byte[] RepairTrainer(byte[] original)

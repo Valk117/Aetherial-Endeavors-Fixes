@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -17,11 +16,6 @@ namespace AetherialEndeavorsFixes
         static Type treeType;
         static MethodInfo getPack;
         static Sprite fallback;
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             string root = Path.Combine(plugins, "Steadfasty-Warlock_Skill_Tree");
@@ -31,9 +25,9 @@ namespace AetherialEndeavorsFixes
             var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.WarlockSigil");
             try
             {
-                if (!DonorSceneFixes.SupportedGame(managed) || Hash(trainer) != "8c2b780389f0905c633c5dcb238a21ac6bd8460699ada974208e9ddb69a07edb" || Hash(icon) != "20c358284d329529491033c1715f8dd611949f50eacafb561e8d54d66ca56fed") throw new InvalidOperationException("Unsupported Warlock definition, icon or game.");
+                if (!DonorSceneFixes.SupportedGame(managed) || RuntimeFiles.Identity(trainer) != "8c2b780389f0905c633c5dcb238a21ac6bd8460699ada974208e9ddb69a07edb" || RuntimeFiles.Identity(icon) != "20c358284d329529491033c1715f8dd611949f50eacafb561e8d54d66ca56fed") throw new InvalidOperationException("Unsupported Warlock definition, icon or game.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
                 treeType = side.GetType("SideLoader.SL_SkillTree", true);
                 getPack = AccessTools.Method(side.GetType("SideLoader.SL", true), "GetSLPack", new[] { typeof(string) });
                 if (getPack == null) throw new InvalidOperationException("Unsupported pack lookup.");

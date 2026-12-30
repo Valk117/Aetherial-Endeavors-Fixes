@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -55,9 +53,7 @@ namespace AetherialEndeavorsFixes
         private static void RemoveClassicCallback(BepInEx.PluginInfo plugin, ManualLogSource log)
         {
             if (plugin == null || !plugin.Instance) return;
-            using (var stream = File.OpenRead(plugin.Location))
-            using (var sha = SHA256.Create())
-                if (!BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").Equals(LegacyHash, StringComparison.OrdinalIgnoreCase))
+            if (!RuntimeFiles.Identity(plugin).Equals(LegacyHash, StringComparison.OrdinalIgnoreCase))
                     return;
 
             var callback = AccessTools.DeclaredMethod(plugin.Instance.GetType(), "SL_OnGameplayResumedAfterLoading");

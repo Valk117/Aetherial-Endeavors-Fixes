@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using BepInEx.Logging;
+
 using Mono.Cecil;
 
 namespace ValCoopCompatibility
@@ -16,28 +17,45 @@ namespace ValCoopCompatibility
         public static void Patch(AssemblyDefinition assembly) { }
         public static void Initialize()
         {
-            Log.LogInfo("Aetherial Endeavors Fixes 0.1.58: checking supported files before mod loading.");
+            Log.LogInfo("Aetherial Endeavors Fixes " + typeof(Preloader).Assembly.GetName().Version.ToString(3) + ": checking supported files before mod loading.");
             try
             {
-                FastLoadPreset.Apply(Paths.PluginPath, Paths.ConfigPath, message => Log.LogInfo(message), message => Log.LogWarning(message));
-            }
-            catch (Exception error) { Log.LogWarning("Fast Load preset could not be checked. " + error); }
-            try
-            {
+                if (RepairEngine.HasLinkInPath(Paths.PluginPath)) throw new IOException("Linked plugin path.");
+                string path = Path.Combine(Paths.ConfigPath,"tchernobill.fastload.cfg");
+                AppDomain.CurrentDomain.SetData("Outwardz.AEF.61.FreshFastLoad",
+                    !File.Exists(path) && !Directory.Exists(path) && !RepairEngine.HasLinkInPath(Paths.ConfigPath));
                 AssemblyRepairs.ReferenceDirectories = new[] { Paths.ManagedPath, Path.Combine(Paths.BepInExRootPath, "core") };
-                var state = Path.Combine(Path.Combine(Paths.BepInExRootPath, "cache"), RepairEngine.StateFolder);
-                try { KazitePackRepair.Run(Paths.PluginPath, state, Log); }
-                catch (Exception error) { Log.LogWarning("KaziteBlademaster repair could not complete. " + error); }
-                try { LokisBackpackPackRepair.Run(Paths.PluginPath, state, Log); }
-                catch (Exception error) { Log.LogWarning("Loki's Backpack Enchantments repair could not complete. " + error); }
-                RepairEngine.Run(Paths.PluginPath, state, false, message =>
+                SideLoaderContent.Prepare(Paths.PluginPath, Log);
+                RepairEngine.Run(Paths.PluginPath, message =>
                 {
                     if (message.StartsWith("FAILED")) Log.LogError(message);
                     else if (message.StartsWith("SKIPPED")) Log.LogWarning(message);
                     else Log.LogInfo(message);
                 });
             }
-            catch (Exception error) { Log.LogError("Repair scan failed; see README for recovery. " + error); }
+            catch (Exception error) { Log.LogError("In-memory scan failed. " + error); }
+        }
+
+        // Preparing Chainloader.Start before Unity binds its native methods can
+        // initialize UnityEngine.Application too early. Wait for the 5.4.19 ready
+        // event, after Chainloader.Initialize but before Start is called.
+        public static void Finish()
+        {
+            Logger.Listeners.Add(new ReadyListener());
+        }
+
+        sealed class ReadyListener : ILogListener
+        {
+            bool done;
+            public void LogEvent(object sender, LogEventArgs e)
+            {
+                if (done || e.Level != LogLevel.Message || e.Source.SourceName != "BepInEx" ||
+                    (e.Data as string) != "Chainloader ready") return;
+                done = true;
+                try { SessionLoader.Start(Log); }
+                catch (Exception error) { Log.LogError("Session setup failed. " + error); }
+            }
+            public void Dispose() { done = true; }
         }
     }
 }

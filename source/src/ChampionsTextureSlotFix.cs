@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -20,9 +18,7 @@ namespace AetherialEndeavorsFixes
             {
                 var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "Outward_Champions_of_Elatt");
                 if (assembly == null) return;
-                string hash;
-                using (var input = File.OpenRead(assembly.Location)) using (var sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
+                string hash = RuntimeFiles.Identity(assembly);
                 if ((hash != ChampionsKnown.Hash105 && hash != ChampionsKnown.Hash110 && hash != ChampionsKnown.Hash110Fixed) || !DonorSceneFixes.SupportedGame(managed))
                     throw new InvalidOperationException("Unsupported Champions or native game build.");
                 var type = assembly.GetType("Champions_of_Elatt.TextureHotReload", true);

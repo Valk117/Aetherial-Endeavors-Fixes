@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -11,11 +10,6 @@ namespace AetherialEndeavorsFixes
     {
         static Type skillType;
         static ManualLogSource log;
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             string file = Path.Combine(plugins, "Serious_Himself-Avatar_SKilltrees_DE/SideLoader/Items/-84025_Featherweight_DE/-84025_Featherweight_DE.xml");
@@ -23,9 +17,9 @@ namespace AetherialEndeavorsFixes
             var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.FeatherweightTag");
             try
             {
-                if (!DonorSceneFixes.SupportedGame(managed) || Hash(file) != "dfdc49fe679f84caea47cc6aea5ca2e3777da12174145b75b2c180e70075c582") throw new InvalidOperationException("Unsupported Featherweight definition or game.");
+                if (!DonorSceneFixes.SupportedGame(managed) || RuntimeFiles.Identity(file) != "dfdc49fe679f84caea47cc6aea5ca2e3777da12174145b75b2c180e70075c582") throw new InvalidOperationException("Unsupported Featherweight definition or game.");
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") throw new InvalidOperationException("Unsupported SideLoader build.");
                 skillType = side.GetType("SideLoader.SL_Skill", true); log = logger;
                 harmony.Patch(AccessTools.DeclaredMethod(side.GetType("SideLoader.SL_Item", true), "OnLateApply"), prefix: new HarmonyMethod(typeof(FeatherweightTagFix), "BeforeApply"));
                 logger.LogInfo("Avatar Featherweight tag-reference cleanup ready.");

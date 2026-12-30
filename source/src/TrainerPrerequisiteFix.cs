@@ -3,7 +3,6 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -14,19 +13,52 @@ namespace AetherialEndeavorsFixes
     {
         static bool ice, fire, crusader, martial;
         static ManualLogSource log;
-        static string Hash(string path)
+        static bool ActiveDirectory(string path)
         {
-            using (var input = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
+            var name = Path.GetFileName(path);
+            if (name.Equals("backup", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("backups", StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith(".backup", StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith(".bak", StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith(".old", StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase)) return false;
+            return Directory.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) == 0;
         }
         static bool FileMatches(string plugins, string name, params string[] hashes)
         {
-            return Directory.GetFiles(plugins, name, SearchOption.AllDirectories).Any(p => hashes.Contains(Hash(p)));
+            try
+            {
+                for (var root = new DirectoryInfo(plugins); root != null; root = root.Parent)
+                    if (!root.Exists || (root.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+
+                // SideLoader reads Characters and its immediate subfolders. A backup elsewhere
+                // in the profile must never qualify a different version of a trainer.
+                string match = null;
+                foreach (var pack in Directory.GetDirectories(plugins))
+                {
+                    if (!ActiveDirectory(pack)) continue;
+                    var sideLoader = Path.Combine(pack, "SideLoader");
+                    if (!ActiveDirectory(sideLoader)) continue;
+                    var characters = Path.Combine(sideLoader, "Characters");
+                    if (!ActiveDirectory(characters)) continue;
+                    foreach (var folder in new[] { characters }.Concat(Directory.GetDirectories(characters)))
+                    {
+                        if (!ActiveDirectory(folder)) continue;
+                        var file = Path.Combine(folder, name);
+                        if (!File.Exists(file) || (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
+                        if (match != null) return false;
+                        match = file;
+                    }
+                }
+                return match != null && hashes.Contains(RuntimeFiles.Identity(match));
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
         }
         static bool AssemblyMatches(string name, string hash)
         {
             var a = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(x => x.GetName().Name == name);
-            return a != null && Hash(a.Location) == hash;
+            return a != null && RuntimeFiles.Identity(a) == hash;
         }
         internal static void Install(string plugins, ManualLogSource logger)
         {
@@ -35,7 +67,7 @@ namespace AetherialEndeavorsFixes
             {
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
                 if (side == null) return;
-                var hash = Hash(side.Location);
+                var hash = RuntimeFiles.Identity(side);
                 if (hash != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052" && hash != "d56a937169c353096818b9a73c8c2aecce65eb2c4eb291dd79d4b717494c14ec") return;
                 ice = FileMatches(plugins, "Mark.xml", "46ff99565271c5d644cab3dcf1b5b7e6a9d04dbc994e79f6175b72ed1ab60adc");
                 // The preloader can correct Ralph's idle pose before this check.

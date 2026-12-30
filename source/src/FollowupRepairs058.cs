@@ -1,9 +1,7 @@
 using System;
-using System.IO;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using SideLoader;
@@ -50,16 +48,15 @@ namespace AetherialEndeavorsFixes
                 log.LogWarning("Passive load and split ambience repairs unavailable: " + ex.Message);
             }
 
+            if (!BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Elatt.Champions")) return;
             var coe = new Harmony(Owner + ".Champions");
             try
             {
                 var prefetch = AccessTools.TypeByName("Champions_of_Elatt.NPCs.AmbushPrefetch");
                 if (prefetch == null) return;
                 var assembly = prefetch.Assembly;
-                using (var stream = File.OpenRead(assembly.Location))
-                using (var sha = SHA256.Create())
                 {
-                    var hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                    var hash = RuntimeFiles.Identity(assembly);
                     if (hash != ChampionsKnown.Hash110 && hash != ChampionsKnown.Hash110Fixed) return;
                 }
                 busy = AccessTools.Field(prefetch, "_busy");

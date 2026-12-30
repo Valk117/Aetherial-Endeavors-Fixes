@@ -1,7 +1,5 @@
 using System;
-using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using SideLoader;
@@ -25,10 +23,8 @@ namespace AetherialEndeavorsFixes
                 var assembly = AppDomain.CurrentDomain.GetAssemblies()
                     .SingleOrDefault(candidate => candidate.GetName().Name == "TrainersOfAurai");
                 if (assembly == null) return;
-                using (var file = File.OpenRead(assembly.Location))
-                using (var sha = SHA256.Create())
                 {
-                    string hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+                    string hash = RuntimeFiles.Identity(assembly);
                     if (hash != SupportedAssembly) return;
                 }
 

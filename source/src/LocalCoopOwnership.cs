@@ -1,11 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Security.Cryptography;
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -22,6 +20,7 @@ namespace AetherialEndeavorsFixes
         static MethodInfo viewerInstance;
         static MethodInfo viewerSections;
         static MethodInfo createSection;
+        static bool viewerClearsEmpty;
         [ThreadStatic] static Character tooltipViewer;
 
         internal static void Install(string managed, ManualLogSource log)
@@ -43,23 +42,29 @@ namespace AetherialEndeavorsFixes
 
         internal static bool InstallPlugin(string guid, string hash, Action<Assembly, Harmony> install, ManualLogSource log)
         {
+            return InstallPlugin(guid, hash, install, log, null);
+        }
+
+        internal static bool InstallPlugin(string guid, string hash, Action<Assembly, Harmony> install, ManualLogSource log, string feature)
+        {
             BepInEx.PluginInfo plugin;
             if (!Chainloader.PluginInfos.TryGetValue(guid, out plugin) || !plugin.Instance) return false;
-            var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.LocalCoop." + guid);
+            var harmony = new Harmony("Outwardz.AetherialEndeavorsFixes.LocalCoop." + guid + (feature == null ? "" : "." + feature));
             try
             {
-                using (var file = File.OpenRead(plugin.Location))
-                using (var sha = SHA256.Create())
-                    if (!string.Equals(BitConverter.ToString(sha.ComputeHash(file)).Replace("-", ""), hash, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidOperationException("Unsupported installed DLL.");
+                string actual = RuntimeFiles.Identity(plugin);
+                if (guid == ViewerId && string.Equals(actual, ViewerDescriptions.Viewer201, StringComparison.OrdinalIgnoreCase))
+                    ViewerDescriptions.Install(plugin.Instance.GetType().Assembly, log);
+                else if (!string.Equals(actual, hash, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Unsupported installed DLL.");
                 install(plugin.Instance.GetType().Assembly, harmony);
-                log.LogInfo("Local co-op repair ready for " + guid + ".");
+                log.LogInfo("Local co-op repair ready for " + guid + (feature == null ? "" : " (" + feature + ")") + ".");
                 return true;
             }
             catch (Exception ex)
             {
                 harmony.UnpatchSelf();
-                log.LogWarning("Local co-op repair inactive for " + guid + ": " + ex.Message);
+                log.LogWarning("Local co-op repair inactive for " + guid + (feature == null ? "" : " (" + feature + ")") + ": " + ex.Message);
                 return false;
             }
         }
@@ -140,7 +145,11 @@ namespace AetherialEndeavorsFixes
             viewerSections = AccessTools.PropertyGetter(manager, "DictionaryDisplaySections");
             createSection = AccessTools.DeclaredMethod(manager, "TryCreateSection");
             var plugin = assembly.GetType("OutwardEnchantmentsViewer.OutwardEnchantmentsViewer", true);
-            var refresh = plugin.GetNestedType("ItemDetailsDisplay_RefreshDetailsPatch", BindingFlags.Public);
+            var refresh = plugin.GetNestedType("ItemDetailsDisplay_RefreshDetailsPatch", BindingFlags.Public)
+                ?? assembly.GetType("OutwardEnchantmentsViewer.Patches.ItemDetailsDisplay.Patch_ItemDetailsDisplay_RefreshDetails", true);
+            viewerClearsEmpty = refresh.Name == "Patch_ItemDetailsDisplay_RefreshDetails";
+            if (viewerItem == null || viewerInstance == null || viewerSections == null || createSection == null)
+                throw new MissingMemberException("Viewer panel API changed.");
             harmony.Patch(AccessTools.DeclaredMethod(typeof(ItemDetailsDisplay), "RefreshDetails"), prefix: Hook("EnsureViewerPanel"));
             harmony.Patch(AccessTools.DeclaredMethod(refresh, "Postfix"), prefix: Hook("AllowViewerDetails"));
         }
@@ -149,7 +158,8 @@ namespace AetherialEndeavorsFixes
         {
             if (!__instance || !__instance.LocalCharacter) return false;
             var item = (ItemDisplay)viewerItem.GetValue(__instance);
-            if (!item || !item.RefItem) return false;
+            // Viewer 2 also handles empty panels to hide any stale stat rows.
+            if (!viewerClearsEmpty && (!item || !item.RefItem)) return false;
             var manager = viewerInstance.Invoke(null, null);
             return ((IDictionary)viewerSections.Invoke(manager, null)).Contains(__instance);
         }
@@ -166,7 +176,7 @@ namespace AetherialEndeavorsFixes
             if (!description || !description.GetComponent<UnityEngine.UI.Text>()) return;
 
             // A cloned player UI can contain the other panel's generated nodes but has no dictionary entry.
-            foreach (string name in new[] { "gymmed-Separator", "gymmed-Description", "gymmed-Disabled-Description", "gymmed-Row" })
+            foreach (string name in new[] { "gymmed-Separator", "gymmed-Description", "gymmed-Disabled-Description", "gymmed-Row", "gymmed-EnchantmentStats" })
             {
                 var old = content.Find(name);
                 if (!old) continue;

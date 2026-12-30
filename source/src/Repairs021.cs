@@ -10,7 +10,7 @@ namespace ValCoopCompatibility
         internal static void SideLoader(ModuleDefinition module)
         {
             if(module.Types.Any(t=>t.FullName=="AetherialInjected.Dialogue021"))return;
-            var helper=TemplateInjector016.Inject(module,"AetherialInjected.Dialogue021","Template021");
+            var helper=InMemoryHelpers.Copy(module,"AetherialInjected.Dialogue021");
             var apply=module.Types.Single(t=>t.FullName=="SideLoader.SL_CharacterTrainer").Methods.Single(m=>m.Name=="ApplyToCharacter");
             var call=apply.Body.Instructions.Single(i=>i.Operand is MethodReference&&((MethodReference)i.Operand).FullName=="NodeCanvas.Framework.Connection AetherialInjected.Support::ConnectTrainer(NodeCanvas.Framework.Graph,NodeCanvas.Framework.Node,NodeCanvas.Framework.Node,System.Int32,System.Int32,SideLoader.SL_SkillTree)");
             call.Operand=helper.Methods.Single(m=>m.Name=="ConnectTrainer");
@@ -41,12 +41,15 @@ namespace ValCoopCompatibility
             var board = local.ReturnType.Resolve();
             var add = board.Methods.Single(m => m.Name == "AddVariable" && !m.HasGenericParameters && m.Parameters.Count == 2 && m.Parameters[1].ParameterType.FullName == "System.Type");
             AssemblyRepairs.Require(local.IsPublic && add.IsPublic, "Blackboard API is not public");
+            // Reuse the bank's own mscorlib reference so the result is independent of the patcher's host runtime.
             var character = game.Types.Single(t => t.FullName == "Character");
             il = build.Body.GetILProcessor(); var first = build.Body.Instructions[0];
             foreach (var i in new[] {
                 Instruction.Create(OpCodes.Ldarg_0), Instruction.Create(OpCodes.Call, module.ImportReference(local)),
                 Instruction.Create(OpCodes.Ldstr, "gInstigator"), Instruction.Create(OpCodes.Ldtoken, module.ImportReference(character)),
-                Instruction.Create(OpCodes.Call, module.ImportReference(typeof(Type).GetMethod("GetTypeFromHandle"))),
+                Instruction.Create(OpCodes.Call, module.GetMemberReferences().OfType<MethodReference>().Single(m =>
+                    m.FullName == "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)" &&
+                    m.DeclaringType.Scope.Name == "mscorlib")),
                 Instruction.Create(OpCodes.Callvirt, module.ImportReference(add)), Instruction.Create(OpCodes.Pop)
             }) il.InsertBefore(first, i);
             AssemblyRepairs.WidenBranches(build);

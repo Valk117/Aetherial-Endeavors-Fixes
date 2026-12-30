@@ -23,7 +23,7 @@ namespace AetherialEndeavorsFixes
                     var setup = AccessTools.DeclaredMethod(assembly.GetType("Crusader.KlausNPC", true), "SetupClientSide");
                     harmony.Patch(setup, transpiler: new HarmonyMethod(typeof(CrusaderTrainerFactionFix), "ReplaceLookup"));
                     log.LogInfo("Klaus's trainer now resolves an unsynchronized local faction from the character's quest knowledge.");
-                }, log);
+                }, log, "TrainerFaction");
         }
 
         static IEnumerable<CodeInstruction> ReplaceLookup(IEnumerable<CodeInstruction> code)

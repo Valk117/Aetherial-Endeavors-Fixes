@@ -32,12 +32,30 @@ namespace AetherialEndeavorsFixes
                     prefix: new HarmonyMethod(typeof(WindBulletFix), "WindTrail"));
                 h.Patch(AccessTools.DeclaredMethod(typeof(VFXSystem), "Play"),
                     prefix: new HarmonyMethod(typeof(WindBulletFix), "ChargedStart"));
+                h.Patch(AccessTools.DeclaredMethod(typeof(StatusEffectManager), "AddStatusEffect",
+                    new[] { typeof(StatusEffect), typeof(Character), typeof(string[]) }),
+                    prefix: new HarmonyMethod(typeof(WindBulletFix), "BeforeReapply"));
             }
             catch (Exception ex)
             {
                 h.UnpatchSelf();
                 log.LogWarning("Wind Sigil gun repair unavailable: " + ex.Message);
             }
+        }
+
+        // Between expiry and the manager's next cleanup, a level effect can still
+        // be registered with zero stacks. AddStack then reads stack[0] and aborts
+        // projectile cleanup, allowing the same hit to be processed again.
+        static void BeforeReapply(StatusEffectManager __instance, StatusEffect __0, string[] __2)
+        {
+            if (__2 != null || !(__0 is LevelStatusEffect) || !__0) return;
+            string id = __0.IdentifierName;
+            if (id != "WindSigil" && id != "Spell Fatigue") return;
+            var old = __instance.GetStatusEffectOfName(id) as LevelStatusEffect;
+            if (old && old != __0 && old.HasEnded && old.StackCount == 0 &&
+                old.EffectFamily != null && __0.EffectFamily != null &&
+                (string)old.EffectFamily == (string)__0.EffectFamily)
+                __instance.RemoveStatusWithIdentifierName(id);
         }
 
         // The skill loads Wind Bullet with a returning shatter projectile.
@@ -122,32 +140,89 @@ namespace AetherialEndeavorsFixes
                 ordinary.StatusSelectorType != StatusEffectSelectorTypes.StatusSpecific ||
                 !ResourcesPrefabManager.Instance.GetStatusEffectPrefab(loaded))
                 throw new InvalidOperationException("Missing ordinary round selector for " + loaded);
-            var special = Copy(ordinary);
-            special.Invert = true;
+            var spellHit = hits.Single(t => t.TransformName == "HitEffectsSpell");
+            var magic = spellHit.EffectConditions.OfType<SL_HasStatusEffectEffectCondition>().Single();
+            if (!magic.CheckOwner || magic.Invert || magic.SelectorValue != loaded.Replace("Loaded", "Spell") ||
+                magic.StatusSelectorType != StatusEffectSelectorTypes.StatusSpecific ||
+                !ResourcesPrefabManager.Instance.GetStatusEffectPrefab(magic.SelectorValue))
+                throw new InvalidOperationException("Missing Spell Bullet selector for " + loaded);
 
-            // Leave consumption, animation and audio on their original trigger.
-            // All three firing choices keep the same hand, gun tag and ammo family checks.
+            // Keep animation, ammo consumption and sound exactly once, outside the projectile choices.
             var common = Copy(source);
             common.Effects = source.Effects.Where(e => e != shot).ToArray();
             output.Add(common);
-            output.Add(Branch(source, "Special", shot, special));
-
-            var plain = Copy(shot);
-            var spellbound = hits.Single(t => t.TransformName == "HitEffectsLoadedSP");
+            var notLoaded = Copy(ordinary);
+            notLoaded.Invert = true;
+            var notSpell = Copy(magic);
+            notSpell.Invert = true;
             var bolt = hits.Single(t => t.TransformName == "HitEffectsBolt");
-            plain.ProjectileEffects = new[] { hit, spellbound, bolt };
-            output.Add(Branch(source, "Outside", plain, ordinary, InWind(true)));
+            var normalSP = hits.Single(t => t.TransformName == "HitEffectsLoadedSP");
+            var magicSP = hits.Single(t => t.TransformName == "HitEffectsSpellSP");
+            var other = Copy(shot);
+            other.ProjectileEffects = hits.Where(x => x != hit && x != normalSP && x != spellHit && x != magicSP).ToArray();
+            output.Add(Branch(source, "Special", other, notLoaded, notSpell));
 
+            bool aura = ResourcesPrefabManager.Instance.GetStatusEffectPrefab("WindSigil");
+            bool anchor = ResourcesPrefabManager.Instance.GetStatusEffectPrefab("MiniSigilWind");
+            AddRound(source, output, shot, "Regular", hit, normalSP, bolt, aura, anchor, ordinary);
+
+            var spell = Copy(shot);
+            spell.ProjectileEffects = new[] { spellHit, magicSP, bolt };
+            if (ResourcesPrefabManager.Instance.GetStatusEffectPrefab("QuickDraw"))
+            {
+                // A spell round obtained without Quick-Draw still uses its original hit.
+                output.Add(Branch(source, "SpellOther", spell, notLoaded, magic, Status("QuickDraw", true)));
+                AddRound(source, output, shot, "Quick", spellHit, magicSP, bolt, aura, anchor,
+                    notLoaded, magic, Status("QuickDraw", false));
+            }
+            else output.Add(Branch(source, "SpellOther", spell, notLoaded, magic));
+        }
+
+        static SL_HasStatusEffectEffectCondition Status(string name, bool invert)
+        {
+            return new SL_HasStatusEffectEffectCondition {
+                SelectorValue = name, StatusSelectorType = StatusEffectSelectorTypes.StatusSpecific,
+                CheckOwner = true, Invert = invert
+            };
+        }
+
+        static void AddRound(SL_EffectTransform source, List<SL_EffectTransform> output,
+            SL_ShootProjectile shot, string name, SL_EffectTransform hit, SL_EffectTransform bound,
+            SL_EffectTransform bolt, bool aura, bool anchor, params SL_EffectCondition[] ammo)
+        {
+            var plain = Copy(shot);
+            plain.ProjectileEffects = new[] { hit, bound, bolt };
             var lightning = Copy(shot);
             lightning.BaseProjectile = SL_ShootProjectile.ProjectilePrefabs.BulletLightning;
             var electricHit = Copy(hit);
-            var damage = Copy((SL_WeaponDamage)hit.Effects.Single());
+            var original = hit.Effects.OfType<SL_WeaponDamage>().Single();
+            var damage = Copy(original);
             damage.OverrideType = DamageType.Types.Electric;
-            damage.Damage_Multiplier = 1.6f;
-            damage.Impact_Multiplier = 1.6f;
-            electricHit.Effects = new SL_Effect[] { damage };
-            lightning.ProjectileEffects = new[] { electricHit, spellbound, bolt };
-            output.Add(Branch(source, "Inside", lightning, ordinary, InWind(false)));
+            // Scale the selected round. Quick-Draw keeps its 0.4 base, fatigue and refund rolls.
+            damage.Damage_Multiplier *= 1.6f;
+            damage.Impact_Multiplier *= 1.6f;
+            electricHit.Effects = hit.Effects.Select(e => e == original ? damage : e).ToArray();
+            lightning.ProjectileEffects = new[] { electricHit, bound, bolt };
+
+            // Mutually exclusive at the time of firing. The anchor covers the caster
+            // between aura pulses. WindSigil covers allies inside the mobile circle.
+            var remaining = new List<SL_EffectCondition>(ammo);
+            if (anchor)
+            {
+                output.Add(Branch(source, name + "Anchor", lightning,
+                    remaining.Concat(new[] { Status("MiniSigilWind", false) }).ToArray()));
+                remaining.Add(Status("MiniSigilWind", true));
+            }
+            if (aura)
+            {
+                output.Add(Branch(source, name + "Aura", lightning,
+                    remaining.Concat(new[] { Status("WindSigil", false) }).ToArray()));
+                remaining.Add(Status("WindSigil", true));
+            }
+            output.Add(Branch(source, name + "Inside", lightning,
+                remaining.Concat(new[] { InWind(false) }).ToArray()));
+            output.Add(Branch(source, name + "Outside", plain,
+                remaining.Concat(new[] { InWind(true) }).ToArray()));
         }
 
         static void BeforeApply(SL_Item __instance)
@@ -176,7 +251,10 @@ namespace AetherialEndeavorsFixes
                 if (expected.Count != 0) throw new InvalidOperationException("Unexpected shot groups.");
                 skill.EffectTransforms = result.ToArray();
                 log.LogInfo("Wind Sigil Lightning Bullet enabled for " +
-                    (off ? "off-hand pistols." : "main-hand handguns and muskets."));
+                    (off ? "off-hand pistols." : "main-hand handguns and muskets.") +
+                    " Mobile anchor=" + (bool)ResourcesPrefabManager.Instance.GetStatusEffectPrefab("MiniSigilWind") +
+                    ", mobile aura=" + (bool)ResourcesPrefabManager.Instance.GetStatusEffectPrefab("WindSigil") +
+                    ", Quick-Draw=" + (bool)ResourcesPrefabManager.Instance.GetStatusEffectPrefab("QuickDraw") + ".");
             }
             catch (Exception ex)
             {

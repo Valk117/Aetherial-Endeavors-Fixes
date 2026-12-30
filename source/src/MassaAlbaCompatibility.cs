@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -13,11 +12,6 @@ namespace AetherialEndeavorsFixes
     {
         static ManualLogSource log;
         static FieldInfo newId, target;
-        static string Hash(string path)
-        {
-            using (var stream = File.OpenRead(path)) using (var sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-        }
         internal static void Install(string plugins, string managed, ManualLogSource logger)
         {
             Harmony harmony = null;
@@ -25,9 +19,9 @@ namespace AetherialEndeavorsFixes
             {
                 if (!DonorSceneFixes.SupportedGame(managed)) return;
                 string file = Path.Combine(plugins, "Schnabeldoktor-Alchemist/SideLoader/Items/-37015_Massa Alba/-37015_Massa Alba.xml");
-                if (!File.Exists(file) || Hash(file) != "37f34d88d00b79ec48eaf7cb3f8c1d8ab54ec2780389c267bb9dd7a103c85a77") return;
+                if (!File.Exists(file) || RuntimeFiles.Identity(file) != "37f34d88d00b79ec48eaf7cb3f8c1d8ab54ec2780389c267bb9dd7a103c85a77") return;
                 var side = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "SideLoader");
-                if (side == null || Hash(side.Location) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") return;
+                if (side == null || RuntimeFiles.Identity(side) != "5da977a019f2158e9217a0e86c4be05a039ea0cd1a1ba6a78a759aa2931d9052") return;
                 var type = side.GetType("SideLoader.SL_Item", true);
                 newId = type.GetField("New_ItemID"); target = type.GetField("Target_ItemID");
                 var method = type.GetMethod("OnLateApply", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly, null, new[] { typeof(object[]) }, null);

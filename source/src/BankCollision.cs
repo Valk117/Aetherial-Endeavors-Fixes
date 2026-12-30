@@ -1,9 +1,8 @@
-// Compiled against the actual Unity references, then injected only into the
-// fingerprinted Bank of Aurai DLL. This template DLL is never installed.
-using UnityEngine;
+using AetherialContracts.UnityEngine;
+
 namespace AetherialInjected
 {
- public static class Bank016
+ internal static class Bank016
  {
   public static void AddCollision(GameObject source,GameObject clone)
   {
