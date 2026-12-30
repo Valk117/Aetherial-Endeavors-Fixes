@@ -1,0 +1,10 @@
+{
+  "name": "Aetherial_Endeavors_Fixes",
+  "version_number": "0.1.61",
+  "website_url": "",
+  "description": "Cumulative compatibility fixes for Aetherial Endeavors in Outward Definitive Edition. Repairs skills, quests, NPCs, equipment and more in memory during play.",
+  "dependencies": [
+    "BepInEx-BepInExPack_Outward-5.4.19",
+    "sinai-dev-SideLoader-3.8.4"
+  ]
+}
