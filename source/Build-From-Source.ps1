@@ -20,37 +20,23 @@ foreach ($patchRequired in @($patchCompiler, $patchBep, $patchCecil)) {
     if (-not (Test-Path -LiteralPath $patchRequired -PathType Leaf)) { throw "Required build input missing: $patchRequired" }
 }
 [IO.Directory]::CreateDirectory($patchOutput) | Out-Null
-$patchTemplate = Join-Path $patchOutput 'InjectionTemplate.dll'
-& $patchCompiler '/nologo' '/optimize+' '/target:library' ('/out:' + $patchTemplate) (Join-Path $patchSourceRoot 'src\InjectionTemplate.cs')
-if ($LASTEXITCODE -ne 0) { throw "Template compilation failed: $LASTEXITCODE" }
-$patchTemplate015 = Join-Path $patchOutput 'Template015.dll'
-& $patchCompiler '/nologo' '/optimize+' '/target:library' ('/out:' + $patchTemplate015) (Join-Path $patchSourceRoot 'src\Template015.cs')
-if ($LASTEXITCODE -ne 0) { throw "Template015 compilation failed: $LASTEXITCODE" }
-$patchTemplate016 = Join-Path $patchOutput 'Template016.dll'
-& $patchCompiler '/nologo' '/optimize+' '/target:library' ('/out:' + $patchTemplate016) (Join-Path $patchSourceRoot 'src\Template016.cs')
-if ($LASTEXITCODE -ne 0) { throw "Template016 compilation failed: $LASTEXITCODE" }
-$patchTemplate017 = Join-Path $patchOutput 'Template017.dll'
-& $patchCompiler '/nologo' '/optimize+' '/target:library' ('/out:' + $patchTemplate017) (Join-Path $patchSourceRoot 'src\Template017.cs')
-if ($LASTEXITCODE -ne 0) { throw "Template017 compilation failed: $LASTEXITCODE" }
-$patchTemplate019 = Join-Path $patchOutput 'Template019.dll'
-& $patchCompiler '/nologo' '/optimize+' '/target:library' ('/out:' + $patchTemplate019) (Join-Path $patchSourceRoot 'src\Template019.cs')
-if ($LASTEXITCODE -ne 0) { throw "Template019 compilation failed: $LASTEXITCODE" }
-$patchTemplate021 = Join-Path $patchOutput 'Template021.dll'
-& $patchCompiler '/nologo' '/optimize+' '/target:library' ('/out:' + $patchTemplate021) (Join-Path $patchSourceRoot 'src\Template021.cs')
-if ($LASTEXITCODE -ne 0) { throw "Template021 compilation failed: $LASTEXITCODE" }
-$patchBankTemplate = Join-Path $patchOutput 'BankTemplate016.dll'
-$patchBankReferences = @('UnityEngine.dll','UnityEngine.CoreModule.dll','UnityEngine.PhysicsModule.dll') | ForEach-Object { '/r:' + (Join-Path $GameManagedDirectory $_) }
-& $patchCompiler '/nologo' '/optimize+' '/target:library' ('/out:' + $patchBankTemplate) @patchBankReferences (Join-Path $patchSourceRoot 'src\BankTemplate016.cs')
-if ($LASTEXITCODE -ne 0) { throw "Bank template compilation failed: $LASTEXITCODE" }
-$patchSources = @('AssemblyInfo.cs','AssemblyRepairs.cs','ExtraRepairs.cs','Repairs014.cs','Repairs015.cs','TemplateInjector015.cs','Repairs016.cs','TemplateInjector016.cs','Repairs017.cs','Repairs019.cs','Repairs020.cs','Repairs021.cs','Repairs022.cs','KnownRepairs.cs','Preloader.cs','RepairEngine.cs') | ForEach-Object { Join-Path $patchSourceRoot ('src\' + $_) }
-$patchDestination = Join-Path $patchOutput 'ValCoopCompatibility.Patcher.dll'
-$patchSources += Join-Path $patchSourceRoot 'src\KazitePackRepair.cs'
-$patchSources += Join-Path $patchSourceRoot 'src\LokisBackpackPackRepair.cs'
-$patchSources += Join-Path $patchSourceRoot 'src\WarlockDevourSoulBalance.cs'
-$patchSources += Join-Path $patchSourceRoot 'src\SharedRecipeSyncRepair.cs'
-$patchSources += Join-Path $patchSourceRoot 'src\FastLoadPreset.cs'
-$patchSources += Join-Path $patchSourceRoot 'src\StartupRepairs058.cs'
-$patchArguments = @('/nologo','/optimize+','/target:library',('/out:' + $patchDestination),('/r:' + $patchBep),('/r:' + $patchCecil),('/resource:' + $patchTemplate + ',InjectionTemplate.dll'),('/resource:' + $patchTemplate015 + ',Template015.dll'),('/resource:' + $patchTemplate016 + ',Template016.dll'),('/resource:' + $patchBankTemplate + ',BankTemplate016.dll'),('/resource:' + $patchTemplate017 + ',Template017.dll'),('/resource:' + $patchTemplate019 + ',Template019.dll'),('/resource:' + $patchTemplate021 + ',Template021.dll')) + $patchSources
+# Compile all compatibility helpers into the patcher. No helper assemblies or
+# executable resources are generated. No Unity or game references are loaded early.
+$patchSources = @(
+    'AssemblyInfo.cs', 'AssemblyRepairs.cs', 'ExtraRepairs.cs',
+    'Repairs014.cs', 'Repairs015.cs', 'Repairs016.cs', 'Repairs017.cs', 'Repairs019.cs',
+    'Repairs020.cs', 'Repairs021.cs', 'Repairs022.cs', 'KnownRepairs.cs',
+    'Preloader.cs', 'RepairEngine.cs', 'SessionLoader.cs', 'SideLoaderContent.cs',
+    'KazitePackRepair.cs', 'LokisBackpackPackRepair.cs', 'WarlockDevourSoulBalance.cs',
+    'SharedRecipeSyncRepair.cs', 'StartupRepairs058.cs',
+    'InMemoryHelpers.cs', 'HelperSignatures.cs', 'BankCollision.cs',
+    'SideLoaderPacks.cs', 'CookingAndEnchantments.cs', 'SideLoaderItems.cs',
+    'SideLoaderAssets.cs', 'ChampionsTextures.cs', 'TrainerDialogue.cs'
+) | ForEach-Object { Join-Path $patchSourceRoot ('src\' + $_) }
+$patchDestination = Join-Path $patchOutput 'AetherialEndeavorsFixes.Patcher.dll'
+$patchArguments = @('/nologo','/optimize+','/target:library',('/out:' + $patchDestination),
+    ('/r:' + $patchBep),('/r:' + $patchCecil),('/r:' + (Join-Path $patchCore '0Harmony.dll')),
+    ('/r:' + (Join-Path $patchCore 'BepInEx.Preloader.dll'))) + $patchSources
 & $patchCompiler @patchArguments
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $LASTEXITCODE" }
 Write-Output "Built $patchDestination"
@@ -73,6 +59,7 @@ $patchRuntimeSources += Join-Path $patchSourceRoot 'src\FoliageThreadRegistryRep
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\FoliagePoolLookupRepair.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\SplitScreenCompatibility.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\LocalCoopOwnership.cs'
+$patchRuntimeSources += Join-Path $patchSourceRoot 'src\ViewerDescriptions.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\SerializedStatusLookupFix.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\LocalCoopOverlays.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\DevourSoulDamageLabelFix.cs'
@@ -145,12 +132,18 @@ $patchRuntimeSources += Join-Path $patchSourceRoot 'src\ReportedGameplayFixes.cs
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\ProjectileAndBackpackFixes.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\HarmattanLeoPlacementFix.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\PlateauArrivalDiagnostics.cs'
+$patchRuntimeSources += Join-Path $patchSourceRoot 'src\PlateauMusicProbe.cs'
+$patchRuntimeSources += Join-Path $patchSourceRoot 'src\PlateauQuestRestore.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\PlateauCompatibility.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\FreshCharacterHud.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\FollowupRepairs058.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\WindBulletFix.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\VegetationStudioLookupRepair.cs'
 $patchRuntimeSources += Join-Path $patchSourceRoot 'src\ExtraRepairs058.cs'
+$patchRuntimeSources += Join-Path $patchSourceRoot 'src\PackSetup059.cs'
+$patchRuntimeSources += Join-Path $patchSourceRoot 'src\RespecMerchantFix.cs'
+$patchRuntimeSources += Join-Path $patchSourceRoot 'src\TownStartingPoses.cs'
+$patchRuntimeSources += Join-Path $patchSourceRoot 'src\RuntimeFiles.cs'
 $patchRuntimeArguments = @('/nologo','/optimize+','/target:library',('/out:' + $patchRuntimeOutput)) + @($patchRuntimeReferences | ForEach-Object { '/r:' + $_ }) + $patchRuntimeSources
 & $patchCompiler @patchRuntimeArguments
 if ($LASTEXITCODE -ne 0) { throw "Runtime compilation failed: $LASTEXITCODE" }
