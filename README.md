@@ -1,54 +1,28 @@
-# Aetherial Endeavors Fixes · 0.1.59
+# Aetherial Endeavors Fixes 0.1.61
 
-Source for the [Outwardz package on Thunderstore](https://thunderstore.io/c/outward/p/Outwardz/Aetherial_Endeavors_Fixes/). This mod fixes compatibility issues in the Aetherial Endeavors pack for Outward Definitive Edition.
+Compatibility fixes for the Aetherial Endeavors modpack in **Outward Definitive Edition**. This cumulative build covers area changes, co-op, NPCs, quests, equipment, skills and other interactions between mods.
 
-**Why the versions differ.** The 0.1.59 upload changed only the version in [manifest.json](package/manifest.json). Both DLLs, all 146 C# files and the build script were unchanged from 0.1.58. That is why the plugin identifies itself as 0.1.58 and the [changelog](CHANGELOG.md) starts there. This snapshot preserves the original version strings.
+**[Download the tested 0.1.61 ZIP](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/download/v0.1.61/Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip)** · [Browse all 154 C# files](source/src) · [Build from source](source/README.md) · [Test results and removal checks](TESTING.md)
 
-## What runs at startup
+## What changed in 0.1.61
 
-The [BepInEx preloader](source/src/Preloader.cs) automatically applies persistent repairs to supported files in the active profile. It has no base game assembly targets.
+Fixes applies compatibility changes **in memory for the current game session**. Other mods keep their installed DLL and XML files. Removing the patcher and runtime and restarting Outward stops these changes. Ordinary game progress, settings and logs can remain.
 
-| Component | What it changes |
+The package contains two assemblies, `AetherialEndeavorsFixes.Patcher.dll` and `AetherialEndeavorsFixes.Runtime.dll`, both version `0.1.61.0`. The [build script](source/Build-From-Source.ps1) compiles helper methods into the patcher. There are no embedded helper DLLs or separate installers.
+
+## Code guide
+
+| What to check | Where to look |
 | --- | --- |
-| [Repair engine](source/src/RepairEngine.cs) and [repair rules](source/src/KnownRepairs.cs) | Match known input fingerprints, transform supported mod DLLs or XML, check the output fingerprint, back up originals and record replacements. Unknown versions are skipped. |
-| [Kazite Blademaster](source/src/KazitePackRepair.cs) and [Loki’s Backpack Enchantments](source/src/LokisBackpackPackRepair.cs) | Reconstruct missing SideLoader folders from verified local content where possible and repair specific XML definitions. |
-| [Fast Load preset](source/src/FastLoadPreset.cs) | When the pack and Fast Load are detected, the patcher can overwrite eight Fast Load preferences, including existing choices. It saves changes before checking the settings schema. |
-| [Runtime plugin](source/src/RuntimePlugin.cs) | Installs Harmony patches and gameplay fixes in memory. Some changes, such as the HUD setting for new characters, can persist through ordinary game settings. |
+| How the patcher checks supported versions and prepares changes | [Preloader](source/src/Preloader.cs), [repair engine](source/src/RepairEngine.cs), [repair rules](source/src/KnownRepairs.cs) and [supported locations](source/SupportedLocations.json) |
+| How BepInEx loads the corrected copies for this session | [Session loader](source/src/SessionLoader.cs) and [runtime file checks](source/src/RuntimeFiles.cs) |
+| How SideLoader reads corrected content | [SideLoader content](source/src/SideLoaderContent.cs), [pack handling](source/src/SideLoaderPacks.cs) and [trainer checks](source/src/TrainerPrerequisiteFix.cs) |
+| How helper methods are applied | [In-memory helpers](source/src/InMemoryHelpers.cs) and [member signatures](source/src/HelperSignatures.cs) |
+| Where the gameplay patches start | [Runtime plugin](source/src/RuntimePlugin.cs) |
 
-The main rule list covers 22 DLL names and 71 XML names. The [original inventory](package/supported-files.json) omits 13 XML names. Use **KnownRepairs.cs** for the main list and inspect the separate folder repairs above. The startup work for Custom Attributes, Crusaders Equipment and Immersive Time is in [StartupRepairs058.cs](source/src/StartupRepairs058.cs).
+The [package README](package/README.md) describes the fixes, co-op behavior and balance changes. See the [manifest](package/manifest.json) for dependencies and the [changelog](CHANGELOG.md) for individual changes.
 
-### Backups and removal
+**Upgrading from an older build**  
+Earlier versions could edit other mods on disk. Removing 0.1.61 cannot undo those older edits. Reinstall affected mods from their original packages for a clean baseline. The [0.1.59 source snapshot](https://github.com/Valk117/Aetherial-Endeavors-Fixes/tree/41249f19db9526b792f250958ce8e0de01117454) remains available for comparison.
 
-Back up your profile before testing. File repairs persist after disabling the mod. The patcher stores its repair journal and originals under `BepInEx/cache/ValCoopCompatibility`. Clearing that cache can remove the backups.
-
-The [original recovery script](package/Restore-Originals.ps1) handles journaled replacements with matching fingerprints. It does not reverse all folder repairs or restore Fast Load preferences. Close Outward and disable the patch before restoring. Use a profile backup for a full rollback, or reinstall affected mods and restore your settings separately.
-
-## Build and verify
-
-Use Windows PowerShell with the .NET Framework 4 compiler, BepInExPack Outward 5.4.19, SideLoader 3.8.4 and your installed Outward Definitive Edition managed assemblies. The [original build notes](source/README.md) describe the references. The original manifest lists only BepInEx. SideLoader is also a compile-time reference.
-
-From the repository root, substitute the two paths below and run the [build script](source/Build-From-Source.ps1).
-
-```powershell
-$profile = 'D:\Profiles\MyOutwardProfile'
-$game = 'D:\SteamLibrary\steamapps\common\Outward\Outward_Defed'
-.\source\Build-From-Source.ps1 -BepInExCoreDirectory "$profile\BepInEx\core" -GameManagedDirectory "$game\Outward Definitive Edition_Data\Managed" -OutputDirectory "$PWD\build"
-```
-
-The two outputs are `ValCoopCompatibility.Patcher.dll` and `AetherialEndeavorsFixes.Runtime.dll`. The seven helper libraries are build intermediates embedded in the patcher. Game assemblies and third-party mods are excluded from this repository.
-
-### Published 0.1.59 SHA-256 checksums
-
-| Original file | SHA-256 |
-| --- | --- |
-| Thunderstore ZIP | `d5225257721adbb16f1944d40cd7896b8e7562d17407123678efa477efc5c2e8` |
-| Runtime DLL | `44ae76f567d89865c5e171f0c9308ef23a5041d4b3ef26025c818aa7cde68d16` |
-| Patcher DLL | `60873f31e770819cb44b4b1ca66a1beb9024abbed0c87545fb6153af68532391` |
-
-The hashes identify the original downloads. New builds can have different assembly identifiers and timestamps. A local rebuild matched the published assemblies when comparing method names, instruction listings and initialized field data with module identifiers normalized. This check does not compare every metadata field or embedded resource.
-
-For a direct comparison, the files under `source/` correspond to `plugins/AetherialEndeavorsFixes/source/` in the original ZIP. [Test results](TESTING.md) cover local play, area transitions, saved data and specific regression checks. Three-player online co-op was outside the scope of those tests.
-
-## Credits and license
-
-See [original mod credits](CREDITS.md) and the [MIT license](LICENSE). The license applies to this project’s own code. The original game and third-party mods retain their respective licenses.
+[Credits](CREDITS.md) · [MIT license](LICENSE) for the project's own code. Game and third-party mod assemblies are local build references and are excluded from the release.

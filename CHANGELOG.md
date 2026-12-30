@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.1.61
+
+• One cumulative release for manual installs and mod managers. All compatibility fixes now run in memory. Removing both Fixes components and restarting stops the changes from this build.
+
+• The package contains one patcher and one runtime plugin. The helper code is compiled into the patcher. No installer or embedded assemblies are needed.
+
+• Fixed old quest updates reappearing on solo saves in the Antique Plateau. New quest updates and completions still appear.
+
+• Added a short fade on the first music change in each direction between Harmattan and the Antique Plateau to address reported static.
+
+• Restored both inventory panels and random effect descriptions with Enchantments Viewer 2.0.1. Version 1.0.2 remains supported.
+
+• Kept the Fast Load defaults for new pack profiles without writing to Fast Load settings. Existing custom settings are preserved.
+
+• Reduced repeated startup checks, isolated trainer fixes, and cleared old NPC tracking data on scene changes.
+
+• Stopped enemy squads checking removed characters while returning to the main menu.
+
+• Skipped two Champions of Elatt checks when that mod is absent to avoid warnings on smaller profiles.
+
+• Fixed the Thief enchantment bonus activating when SideLoader could not load the matching fix. Other supported mods can still load their fixes independently.
+
+• Fixed Ice Mage and Fire Mage trainer checks picking up old, disabled or backup files. The checks now skip linked folders and conflicting copies.
+
+**Upgrading from 0.1.60 or earlier, or from the manual 0.1.61 installer?** Check both `BepInEx/patchers` and `BepInEx/plugins` for older manual copies of Fixes and remove those copies before updating. Earlier releases could edit other mods on disk. To restore their original files, reinstall the affected mods from clean packages. Entries below describe those older releases. Their file repairs, source bundles and restore tools are no longer part of this ZIP.
+
+## 0.1.60
+
+- Fixed six town NPCs playing a spell animation on arrival. The five Trainers of Aurai gossip NPCs and Ema Lockwell now start in a neutral pose.
+- Refreshed the ground check for those six NPCs and Mark in Cierzo so Mark can sit without the game cancelling his animation.
+- The local Unity memory warning summary now includes the departure area and load timing when available. This helps investigate intermittent warnings during travel.
+- Fixed three merchant errors when Champions of Elatt preloads areas with RespecPotions 1.0.3 installed. Alchemists keep their existing prices, potion quantities and restock timers.
+- Shoot n Load now fires Lightning Bullet inside the mobile Wind Sigil from Sigillic Contactor.
+- Quick-Draw's auto-loaded Spell Bullet now turns into Lightning Bullet inside either Wind Sigil. It keeps its reduced base damage, Spell Fatigue and chance to return a bullet.
+- Overlapping Wind Sigils give one lightning shot. Other special ammunition keeps its own effects.
+- Fixed an expired Wind Sigil aura or Spell Fatigue stack interrupting a refresh and sometimes causing the same shot to hit repeatedly.
+
+## 0.1.59
+
+- Applied the existing Bank of Aurai fixes to fresh installs as well as upgrades.
+- Fixed repeated loading warnings when SideLoader, Dragon Knight and Vik Backpack Expansion tried to keep child objects alive separately from their parents.
+- Kept Harmattan's giant blue flowers under their existing distance display settings and corrected the mirrored collision box on the Prisma trainer's weapon.
+- Checked that the graphics overhaul can read a material's smoothness value before using it.
+- Skipped Champions of Elatt's physics cleanup for optional item -1950 when the item is absent.
+- Recognized Leo's directions dialogue so SideLoader no longer reports a missing skill tree for that version of Leo.
+
 ## 0.1.58
 
 - Fixed Guide of Winds trying to apply damage through its visual effect. Its aura sound now follows the player across area changes and save reloads without trying to stop through the wrong audio manager.

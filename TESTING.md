@@ -1,70 +1,43 @@
-# Tests for the 0.1.59 package
+# Aetherial Endeavors Fixes 0.1.61 verification
 
-These results come from the original VALIDATION.md. The 0.1.59 upload reused the same compiled files, so the test notes refer to their internal build number. Earlier test history and raw logs are omitted.
+[Download the tested package](https://github.com/Valk117/Aetherial-Endeavors-Fixes/releases/download/v0.1.61/Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip) · [Source](source/src) · [Build instructions](source/README.md)
 
-Tested in a copied Outward Definitive Edition profile with Raid Mode 4.2.5 and Skip Readiness Check 1.1.0 loaded. The local tests used disposable characters, separate settings and a separate save folder.
+| File | SHA-256 |
+| --- | --- |
+| Outwardz-Aetherial_Endeavors_Fixes-0.1.61.zip | 3E7D731C62A66ACE39B564CBDA3AD4A72BF7266E3769D7BCE60065BBE4619173 |
+| AetherialEndeavorsFixes.Patcher.dll | 8D7ADB0A9BFDA1B6BD0D08CBC63E5B670E0F3A2809C8F597A4F5CB9C55959A96 |
+| AetherialEndeavorsFixes.Runtime.dll | 1BD578232CBAA1E08EB4017E3C7AD039FBC77AB4769892435CF8C87E662E30CA |
 
-* With 0.1.57 and Show HUD off in both slots, the HUD stayed hidden on the beach and in town. With 0.1.58 both fresh characters had visible HUD canvases in both places. The game saved both settings as enabled. Turning off one HUD manually still worked.
-* Two local characters rested in the two beach bedrolls. The local test advanced the story using the game's page controls and both players regained control in town. The final build had no new tutorial loading or story hooks at the menu or on the beach. This test did not cover three online players.
+These hashes identify the original package and its two DLLs. A local rebuild can have a different compiler timestamp and module identifier. The checks below cover offline play, split-screen and removal. They do not establish online multiplayer behavior or compatibility with every mod version.
 
-## Mod startup and saved data
+## What changed for review
 
-Earlier runs of the test profile showed all three failures when the mod loader started early. The updated build was tested with the same startup timing and a copy of the full profile.
+1. **Uninstallability.** Fixes no longer rewrites DLLs or XML in the installed mods. The patcher reads local inputs, checks supported file fingerprints and prepares corrected copies in memory. Two BepInEx loading hooks, `Chainloader.Start` and `Utility.TryResolveDllAssembly`, select those copies. SideLoader receives corrected reads for the session. This is runtime patching of supported local mods. It does not install replacement mods or an updater.
+2. **Assembly names and contents.** Only `AetherialEndeavorsFixes.Patcher.dll` and `AetherialEndeavorsFixes.Runtime.dll` ship. Both identify as 0.1.61.0. No additional assemblies are embedded. The former helper logic is compiled into the named patcher. Some internal classes retain version suffixes to identify earlier repair implementations.
+3. **Settings and data.** BepInEx may retain the Fixes configuration and logs. New characters enable the game’s Show HUD preference. Normal gameplay changes such as learned recipes and restored trainers can remain in saves. With Shared Recipes installed, recipe IDs pass through the game’s co-op session. Fixes does not transmit diagnostics to an external service. The README separates skill balance, town banking and the HUD default from bug fixes. The changelog describes the individual changes.
 
-* Crusaders Equipment registered one recipe each for Doomsayer, Lingering, Expertise, Footwork, Aegis and Flame of Anor. The in-game check found one Impending Doom effect with a range of 3 and 20% chance, plus one copy of each of the three weapon proficiency modifiers. These checks cover registration and effect configuration.
-* The test triggered critical hit and avoidance text on the beach and again in split screen in Cierzo. Both newly allocated and reused text rendered with the Philosopher font.
-* The normal save created Immersive Time entries for both characters. A separate in-game check set cave entry to 3.25 game hours earlier, saved and reloaded through SideLoader and checked the map. The indoor message correctly indicated less than four hours and the outdoor clock supplied 24 hourly entries.
-* The repair checks covered clean mod files, files already repaired by 0.1.57, an additional pass on repaired files and unknown versions. Only supported inputs were changed.
-* A second launch of the earlier 0.1.58 test build loaded the saved test character in Cierzo, restored the Immersive Time data and preserved the chosen HUD setting. Enchantment registration and combat text passed again.
-* An earlier split-screen run passed the gameplay checks but logged a missing audio source during shutdown. The follow-up tests below include the log after both saves finished.
+## Reproducing the removal check
 
-## Harmattan residents
+Start with a fresh Outward Definitive Edition Mono profile with BepInExPack Outward 5.4.19 and SideLoader 3.8.4. Take hashes of other mods’ installed DLLs and content. Earlier Fixes releases can leave existing disk changes and should be excluded from this baseline.
 
-The 0.1.57 report logged nine resident deaths during the initial visit to Harmattan and five more on return. It does not identify what inflicted the original damage. These tests recreated the saved symptoms in an isolated profile. They did not use the reporter's character.
+Install the two components in the ZIP’s BepInEx routes. Start the game and check the log for `Session-only loader ready` and `Running fixes runtime 0.1.61.0`. Close Outward, uninstall the two components and relaunch. The two startup markers should disappear, SideLoader should still load and the previous hashes should match. Reinstalling should restore the markers.
 
-* Before the repair, after loading displaced residents with zero health or a death flag, five of the nine remained dead and the others were away from their original spots. The game saved five deaths again.
-* With the repair, the same test in the full pack restored nine living residents. A separate run with the original Blood Mage in place of the Classfixes variant started the return trip with all nine records marked dead at zero health. Both runs checked the main gate twice, including a save between visits. Each resident had one instance, one enabled dialogue prompt and their original equipment. No death or ragdoll persisted.
-* Each resident resisted a 500-point damage test. The repair skipped unrelated IDs, mismatched characters, followers, other scenes and combat templates. A displaced living trainer with 59 health kept 59 health.
-* In a new game process, the full pack loaded a copy of the earlier test character with the five saved deaths. All nine residents were alive with available dialogue after loading and again after leaving and returning through the main gate. The updated records kept their equipment and silver.
-* The full pack runs had no Unity or BepInEx errors. The Unity warning on the Prisma trainer's weapon collider also occurs in the 0.1.57 report. The separate Blood Mage test omitted Classfixes Parts 2, 3 and Power Adjustment. That combination produced unrelated warnings about Runic Barrier compatibility and missing skill and status definitions. This test verified resident recovery only. Online co-op was not tested.
+## Results for this ZIP
 
-## Passive effects, particles, trainers and ambushes
+Two full-pack runs used a copied solo save and two fresh split-screen characters. Both completed with no errors. The solo run matched all 99 previously recorded warnings and the split-screen run matched all 100. The latter reached Cierzo with both HUDs visible. Each of the four supported trainer corrections registered once. The 14,021 files checked under plugins and patchers outside Fixes, including the observer, were unchanged.
 
-* With the earlier build, the test triggered 76 data size warnings by repeatedly loading and checking Repair Matrix, Killer Instinct and Assassin's Mark. The game omits some leading empty effect fields when saving these passives. The repair restores the missing fields on load for these three known layouts. It leaves the save format unchanged.
-* The release build passed 42 checks across the three passives, including serialization, area changes and combat. The Iron Sword went from 190 to 193 durability after travel. Instinct was active and a Troglodyte received The Mark.
-* Replaying the dungeon sequence with Cool, Mist, Warm, Possessed and Bless amplified produced 557 zero-surface warnings before the Possessed correction and zero after it. All five boons activated. Possessed and affected Decay, Ice and Poison projectiles use a small local particle source only when the expected surface is absent. The original report did not identify individual emitters.
-* Sacred Weapon extended Infuse Frost from 180 to about 359 seconds. Both chime effects played all three particle systems. The visual copies and 18 cosmetic ambush arrival effects logged no missing activation stacks.
-* During a 22-second observation on the Plateau, Paladin Astora produced five idle spell warnings before the fix and zero after. The trainer remained alive with dialogue and training components. This test did not purchase a skill.
-* An immediate offline start previously left eight Champions of Elatt ambush models missing. The test now cached all ten templates. The test invoked the mod's ambush routine in Chersonese and all nine enemies spawned alive. Raid Mode deferred and resumed their stat calculations with all equipment slots present. This checks the encounter directly, without playing the entire quest.
-* Choosing a character or starting a new one while Champions of Elatt is still fetching models at the offline title screen waits for that fetch. The new-character test waited 24.6 seconds. The game can continue after 60 seconds even if the fetch has not completed. This does not retry online loading, skip story pages or change tutorial controls.
-* A fresh game process loaded a copied character saved before the passive repair. All three passive layouts matched, including the stored Assassin's Mark value. Instinct was present, the equipped sword recovered from 203 to 212 durability, and the Possessed particle emitter reached 21 active particles. Astora's interaction prompt and trainer component remained available.
+For five additional launches, I used a disposable profile with SideLoader and a smaller set of affected mods. I compared both Unity and BepInEx logs. The observer ran only in the test profiles.
 
-## Split-screen audio and final checks
+| Launch | Fixes assemblies | Patch targets | Unity exception entries |
+| --- | ---: | ---: | ---: |
+| Installed with supported SideLoader | 2 | 131 | 0 |
+| Simulated unrecognized SideLoader | 2 | 124 | 2 |
+| Fixes removed and original SideLoader restored | 0 | 0 | 5 |
+| Reinstalled with supported SideLoader | 2 | 131 | 0 |
+| Supported SideLoader previously repaired by an older release | 2 | 131 | 0 |
 
-* The audio test removed a listener source before ending split audio. Cleanup succeeded, and a separate live source retained its original volume of 0.317. The test repeated both paths during local split-screen play.
-* Two local players started with both HUD preferences off, rested in the two bedrolls, reached Cierzo with visible HUDs and saved. Both game logs were checked past shutdown.
-* The three final runs recorded no Unity or BepInEx errors, exceptions or recurrences of the six targeted issues. The logs still include existing loader warnings and scene cleanup messages. Two single animation events on arrival in Cierzo matched Mark and Mrs Vass on 0.1.57. Their poses remain unchanged. These tests do not cover three-player online play or every possible source of particle warnings.
+All 360 pre-existing files in the smaller test profile’s plugins, patchers and core directories retained their original hashes after each test. The six configuration files had the same hashes from the first run through the last. I removed the package folders between launches to test uninstallation. I did not use a mod manager’s uninstall button.
 
-### Shoot n Load and Sigil of Wind
+For the unsupported case I changed the fingerprint of a disposable SideLoader copy without changing its executable code. The runtime kept the original Thief XML and disabled the associated equipment bonus. Two original enchantment errors matched the unpatched control. The unrelated Immersive Time and Custom Attributes fixes remained active. Restoring the supported loader and reinstalling Fixes cleared these errors. A pre-existing Custom Attributes version warning appeared on every small-profile launch.
 
-* Tested Classfixes Part 1 4.0.2 on an off-hand Flintlock Pistol, a main-hand Flintlock Handgun and a Flintlock Musket. Before the change, all three fired ordinary projectiles inside the sigil. Vanilla Fire/Reload fired Lightning Bullet.
-* Each gun fired one regular round outside and one inside a cast sigil. Each load cost one bullet. Outside damage and impact matched the original. Inside, the pistol and handgun each went from 57 physical damage and 45 impact to 91.2 lightning damage and 72 impact. The musket went from 62 and 50 to 99.2 and 80. Values are before enemy defenses.
-* In a separate comparison within the firing test, the test character received each loaded ammo status directly. Heat, Frost, Blood, Charged, Ether, Wind and Spell each fired once per gun inside the sigil. All 21 shots matched their pre-change projectile, damage type, raw damage and impact. All chambers cleared. Both logs had the same warnings as the reference run and no errors or exceptions.
-* The final combat run used the six special loading skills and Quick Draw on all three weapons, plus regular rounds. All 24 shots fired inside a sigil, landed once apiece and reduced a Metal Troglodyte's health. The test used increased enemy health and supplied the required boons. Burning, Slow Down, Frostbite, Pain, Confusion and Dizzy appeared on the target. Spell Fatigue and automatic reloading worked on the shooter. Online play was not tested.
-* During the initial combat test Unity reported 196 zero-surface warnings during Wind and Charged loading. Wind Bullet's flakes had no mesh to emit from. Charged Bullet needed the character surface before its first emission. Both effects produced particles in the final combat run. Unity and BepInEx reported no errors, exceptions or new warning messages through exit, and the zero-surface count fell to zero.
-
-### Old Sirocco to Caldera
-
-* The reported 0.1.57 crash occurred after the save completed. Unity faulted in GameObject::IsActive during the Vegetation Studio manager search from UnityTerrain.OnEnable. Confirmed in game that the supported build replaces that search and the related wind, light and camera searches. Registration and terrain refresh still run.
-* Used a disposable character and a simulated lethal hit on the matching Rock Mantis. The previous draft completed three trips without reproducing the intermittent crash. The updated draft completed six trips through the two exits, including two fresh game launches using copies of the first exit autosave. The Rock Mantis stayed dead on reload. All 16 terrain sections registered on every arrival. After loading, the filtered results matched the original manager, wind zone, lights and camera. Direct player camera views at both exits were visually consistent with the previous build.
-* Completed runs showed no Unity or BepInEx errors or exceptions. Terrain import messages, navigation placement warnings and coroutine notices on repeated visits occurred on both builds. The local profile differed from the reporting player's setup. These offline tests cannot establish that all area transition crashes have been eliminated.
-
-### Guide of Winds, item loading, armor and sound
-
-* In the first run both Guide of Winds casts logged a damage effect without a source. With the fix both casts activated Shared Guidance and played all four particle systems. The display copy had its spare damage component disabled. A separate Mana Push cast retained its enabled damage component and its connection to the casting skill.
-* A local test sent Green Chitin through the game's scene loading code with a missing container. After 14 failed attempts the corrected pouch information arrived before cleanup. The earlier draft discarded the item anyway. The revised draft kept it and a restart found one copy with the same item ID and unique ID in the pouch. A second control with no valid container reached normal cleanup after the grace period. No test item was assigned to a guessed owner.
-* A delayed Prayer Claymore record found its equipment owner and equipped successfully. The extra time applies only during first sync for container and equipment records. It can add up to 1.25 seconds to a timeout. Orphaned records can still be removed. These tests used local disposable saves with simulated late updates. They do not demonstrate recovery of previously removed items or a live multiplayer connection.
-* Both Resplendent Blue Sand Armor models used all seven configured textures after filtering the unrecognized kimage file. A gear and water test followed by a normal ground step reported five gear, two splash and one ground playback calls on both builds. Four invalid step warnings fell to zero. Actual missing ground samples still report a warning. The optional Transmorphic lookup no longer warned when the mod was absent.
-* Restoring a character with Shared Guidance originally attached the loop to the title screen audio manager. Ending that buff in Harmattan caused a missing sound lookup during fade-out. A follow-up run exposed an additional opportunity for the old scene to start the loop again between the gate interaction and the end of autosave. The final check covers the preparation and loading phases.
-* Unity's overdue temporary job allocations and the single disabled audio source message in the submitted log did not reproduce locally. A diagnostic test fed three synthetic temporary allocation notices into the local summary and produced one entry with the area and test trace. No Unity allocation lifetime or warning was changed. The local checks do not establish a fix for a native allocation issue.
-* The final run reloaded Harmattan, took the main gate to Antique Plateau and returned. The character had one active aura loop owned by each current area, with no loop after removal. Both the recovered material and the equipped weapon were present on return, with zero pending items. No new errors or exceptions appeared in the final Unity and BepInEx logs. Existing scenery and startup warnings remained. Three navigation checks found zero active characters still off the navigation mesh.
+The trainer checks ignored backup-only XML files. The full pack still applied all four trainer corrections. The changelog covers removal of older manual copies. The package contains no installer, source archive, test observer, game DLL or bundled third-party mod DLL. The [source and build instructions](source/README.md) are in this repository.
